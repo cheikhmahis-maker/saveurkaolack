@@ -324,6 +324,117 @@ HTML;
 }
 
 /**
+ * Ajoute la colonne fcm_token à la table restaurants si absente
+ * (jeton d'appareil pour les notifications push navigateur/mobile)
+ */
+function assurerSchemaPush(PDO $pdo): void {
+    try {
+        $cols = $pdo->query("SHOW COLUMNS FROM restaurants LIKE 'fcm_token'")->fetchAll();
+        if (empty($cols)) {
+            $pdo->exec("ALTER TABLE restaurants ADD COLUMN fcm_token VARCHAR(255) DEFAULT NULL AFTER telegram_chat_id");
+        }
+    } catch (PDOException) {
+        // Non bloquant — colonne peut-être déjà présente
+    }
+}
+
+/**
+ * Échange la clé de compte de service Firebase contre un jeton d'accès OAuth2
+ * (protocole JWT Bearer — https://developers.google.com/identity/protocols/oauth2/service-account)
+ */
+function _obtenirJetonAccesFirebase(): ?string {
+    if (!defined('FIREBASE_CLIENT_EMAIL') || !defined('FIREBASE_PRIVATE_KEY')) {
+        return null;
+    }
+
+    $maintenant = time();
+    $header  = ['alg' => 'RS256', 'typ' => 'JWT'];
+    $charges = [
+        'iss'   => FIREBASE_CLIENT_EMAIL,
+        'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
+        'aud'   => 'https://oauth2.googleapis.com/token',
+        'iat'   => $maintenant,
+        'exp'   => $maintenant + 3600,
+    ];
+
+    $base64url = fn($data) => rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+    $segments  = $base64url(json_encode($header)) . '.' . $base64url(json_encode($charges));
+
+    $signature = '';
+    $ok = openssl_sign($segments, $signature, FIREBASE_PRIVATE_KEY, 'sha256WithRSAEncryption');
+    if (!$ok) {
+        error_log('Push Firebase: échec de signature du JWT');
+        return null;
+    }
+    $jwt = $segments . '.' . $base64url($signature);
+
+    $ch = curl_init('https://oauth2.googleapis.com/token');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => http_build_query([
+            'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+            'assertion'  => $jwt,
+        ]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 10,
+    ]);
+    $reponse  = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    if ($httpCode !== 200 || !$reponse) {
+        error_log('Push Firebase: échec récupération jeton OAuth2 (HTTP ' . $httpCode . ')');
+        return null;
+    }
+
+    $data = json_decode($reponse, true);
+    return $data['access_token'] ?? null;
+}
+
+/**
+ * Envoie une notification push au restaurant (nécessite qu'il ait activé
+ * les notifications depuis son tableau de bord — voir ajax/save_fcm_token.php)
+ */
+function envoyerNotificationPush(array $restaurant, string $titre, string $corps): bool {
+    $token = $restaurant['fcm_token'] ?? '';
+    if (empty($token) || !defined('FIREBASE_PROJECT_ID')) {
+        return false;
+    }
+
+    $accessToken = _obtenirJetonAccesFirebase();
+    if (!$accessToken) {
+        return false;
+    }
+
+    $message = [
+        'message' => [
+            'token'        => $token,
+            'notification' => ['title' => $titre, 'body' => $corps],
+            'webpush'      => ['fcm_options' => ['link' => BASE_URL . 'commandes.php']],
+        ],
+    ];
+
+    $ch = curl_init('https://fcm.googleapis.com/v1/projects/' . FIREBASE_PROJECT_ID . '/messages:send');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode($message),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 10,
+        CURLOPT_HTTPHEADER     => [
+            'Authorization: Bearer ' . $accessToken,
+            'Content-Type: application/json',
+        ],
+    ]);
+    $reponse  = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    if ($httpCode !== 200) {
+        error_log('Push Firebase: envoi échoué pour restaurant #' . ($restaurant['id'] ?? '?') . ' (HTTP ' . $httpCode . ') ' . $reponse);
+        return false;
+    }
+    return true;
+}
+
+/**
  * Envoie un message Telegram via Bot API
  * Utilise TELEGRAM_BOT_TOKEN de config.php si $bot_token est vide
  */

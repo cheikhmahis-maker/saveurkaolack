@@ -33,6 +33,7 @@ try {
     $pdo = getDB();
 
     assurerSchemaTelegram($pdo);
+    assurerSchemaPush($pdo);
 
     // Récupérer le restaurant associé à l'utilisateur
     $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE utilisateur_id = ? LIMIT 1");
@@ -208,6 +209,8 @@ require_once 'includes/header.php';
                 <?php echo htmlspecialchars($erreur); ?>
             </div>
             <?php endif; ?>
+
+            <?php if ($restaurant): require_once 'includes/push_widget.php'; endif; ?>
 
             <?php
             $emailNotifOk = !empty($restaurant['email']) && filter_var($restaurant['email'], FILTER_VALIDATE_EMAIL);

@@ -118,6 +118,8 @@ require_once 'includes/header.php';
     <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700"><?php echo $erreur; ?></div>
     <?php endif; ?>
 
+    <?php require_once 'includes/push_widget.php'; ?>
+
     <button id="notif-nouvelle-commande" type="button" hidden
             class="mb-4 w-full flex items-center justify-center gap-2 rounded-xl bg-[hsl(14_72%_46%)] px-4 py-3 text-sm font-semibold text-white shadow-warm animate-pulse">
         🔔 <span id="notif-nouvelle-commande-texte">Nouvelle commande reçue</span> — cliquez pour actualiser

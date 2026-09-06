@@ -61,6 +61,7 @@ if (empty($numero_tracking)) {
 
 try {
     $pdo = getDB();
+    assurerSchemaPush($pdo);
 
     $stmt = $pdo->prepare("SELECT * FROM commandes WHERE numero_tracking = ? LIMIT 1");
     $stmt->execute([$numero_tracking]);
@@ -133,6 +134,8 @@ try {
         $msg = buildMessageTelegram($restaurant_nom, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email);
         $telegram_ok = envoyerNotificationTelegram('', $chat_id, $msg);
     }
+    $total_fmt = number_format((float) $commande['total'], 0, ',', ' ');
+    envoyerNotificationPush($restaurant_row, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA");
     if (!$email_resto_ok && $telegram_ok !== true) {
         error_log("ALERTE: aucune notification envoyée au restaurant #{$restaurant_row['id']} pour la commande Wave {$numero_tracking}");
     }

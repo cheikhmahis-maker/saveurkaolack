@@ -28,6 +28,7 @@ try {
     // Crée automatiquement les colonnes Wave et Telegram si elles n'existent pas encore
     assurerSchemaWave($pdo);
     assurerSchemaTelegram($pdo);
+    assurerSchemaPush($pdo);
     assurerSchemaGeo($pdo);
 
     $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE utilisateur_id = ? LIMIT 1");

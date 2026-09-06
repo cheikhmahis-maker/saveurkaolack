@@ -84,6 +84,10 @@ function _envoyerNotificationsRestaurant(array $restaurant, string $prenom, stri
         $telegram_ok = envoyerNotificationTelegram('', $chat_id, $msg); // '' → utilise TELEGRAM_BOT_TOKEN
     }
 
+    // Push navigateur (en plus, non bloquant si le restaurant n'a pas activé les notifications)
+    $total_fmt = number_format($total, 0, ',', ' ');
+    envoyerNotificationPush($restaurant, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA");
+
     // Si aucun des deux canaux n'a fonctionné, le restaurant ne sera jamais averti :
     // on le trace dans les logs pour pouvoir intervenir (SMTP/Telegram mal configuré, etc.)
     if (!$email_ok && $telegram_ok !== true) {
@@ -162,6 +166,7 @@ try {
     ]);
 
     assurerSchemaTelegram($pdo);
+    assurerSchemaPush($pdo);
 
     $stmt_resto = $pdo->prepare("SELECT * FROM restaurants WHERE id = ? LIMIT 1");
     $stmt_resto->execute([$restaurant_id]);
