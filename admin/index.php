@@ -17,13 +17,14 @@ if (empty($_SESSION['id']) || $_SESSION['role'] !== 'admin') {
 require_once '../includes/config.php';
 require_once '../includes/db.php';
 require_once '../includes/fonctions.php';
+require_once '../includes/notifications.php';
 
 // ─── REQUÊTES SQL POUR LE DASHBOARD ADMIN ───
 // Initialiser toutes les variables par défaut
 $nb_restos_actifs = $nb_restos_attente = $nb_clients = $nouveaux_clients_mois = 0;
 $nb_cmd_jour = $montant_jour = $revenus_mois = $nb_cmd_mois = $nb_cmd_annulees = 0;
 $nb_avis_attente = 0;
-$graphique_data = $top_restaurants = $dernieres_commandes = $restos_attente = [];
+$graphique_data = $top_restaurants = $dernieres_commandes = $restos_attente = $restos_sans_alerte = [];
 
 try {
     $pdo = getDB();
@@ -108,6 +109,24 @@ try {
         $dernieres_commandes = [];
     }
     
+    // RESTAURANTS ACTIFS SANS AUCUN MOYEN DE RECEVOIR LES COMMANDES
+    // (ni email valide, ni Telegram, ni notification push activée)
+    try {
+        assurerSchemaTelegram($pdo);
+        assurerSchemaPush($pdo);
+        $stmt = $pdo->query("SELECT id, nom, telephone, email, telegram_chat_id, fcm_token FROM restaurants WHERE statut = 'actif'");
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $emailOk    = !empty($r['email']) && filter_var($r['email'], FILTER_VALIDATE_EMAIL);
+            $telegramOk = !empty($r['telegram_chat_id']);
+            $pushOk     = !empty($r['fcm_token']);
+            if (!$emailOk && !$telegramOk && !$pushOk) {
+                $restos_sans_alerte[] = $r;
+            }
+        }
+    } catch (PDOException $e) {
+        $restos_sans_alerte = [];
+    }
+
     // RESTAURANTS EN ATTENTE DE VALIDATION
     try {
         $stmt = $pdo->prepare("
@@ -510,7 +529,41 @@ $mois_actuel = $mois_fr[date('n') - 1] . ' ' . date('Y');
                 </div>
             </div>
             <?php endif; ?>
-            
+
+            <!-- SECTION 7 — RESTAURANTS SANS AUCUN MOYEN DE RECEVOIR LES COMMANDES -->
+            <?php if (!empty($restos_sans_alerte)): ?>
+            <div class="bg-white rounded-2xl border border-[hsl(30_25%_86%)] shadow-soft overflow-hidden">
+                <div class="px-6 py-4 border-b border-[hsl(30_25%_86%)] bg-red-50">
+                    <h3 class="font-semibold text-red-800 flex items-center gap-2">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        Restaurants qui ne recevront aucune alerte de commande (<?php echo count($restos_sans_alerte); ?>)
+                    </h3>
+                    <p class="text-sm text-red-700 mt-1">Ni email valide, ni Telegram, ni notification push activée — ces restaurants risquent de rater des commandes sans le savoir.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-[hsl(36_50%_98%)] text-[hsl(25_15%_42%)]">
+                            <tr>
+                                <th class="px-6 py-3 text-left font-medium">Restaurant</th>
+                                <th class="px-6 py-3 text-left font-medium">Téléphone</th>
+                                <th class="px-6 py-3 text-left font-medium">Email enregistré</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[hsl(30_25%_86%)]">
+                            <?php foreach ($restos_sans_alerte as $resto): ?>
+                            <tr class="hover:bg-[hsl(36_50%_98%)]/50">
+                                <td class="px-6 py-3 font-medium text-[hsl(20_30%_14%)]"><?php echo htmlspecialchars($resto['nom']); ?></td>
+                                <td class="px-6 py-3 text-[hsl(25_15%_42%)]"><?php echo htmlspecialchars($resto['telephone'] ?? '-'); ?></td>
+                                <td class="px-6 py-3 text-[hsl(25_15%_42%)]"><?php echo !empty($resto['email']) ? htmlspecialchars($resto['email']) . ' (invalide)' : '— aucun —'; ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <?php endif; ?>
+
         </div>
     </main>
 </div>
