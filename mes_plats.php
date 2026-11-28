@@ -19,6 +19,8 @@ if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
 
 $message = '';
 $erreur = '';
+$plats = [];      // initialisés ici : en cas d'erreur BDD, la page affiche le message au lieu de planter
+$categories = [];
 
 // Connexion BDD
 try {
@@ -128,18 +130,42 @@ try {
                 
                 $plat_id = intval($_POST['plat_id']);
                 
-                // Vérifier propriété et supprimer photo
+                // Vérifier que le plat appartient bien à ce restaurant
                 $stmt = $pdo->prepare("SELECT photo FROM plats WHERE id = ? AND restaurant_id = ?");
                 $stmt->execute([$plat_id, $restaurant_id]);
                 $plat = $stmt->fetch();
-                
+
                 if ($plat) {
-                    if ($plat['photo'] && file_exists('uploads/plats/' . $plat['photo'])) {
-                        unlink('uploads/plats/' . $plat['photo']);
+                    // Un plat déjà commandé doit rester en base : les commandes passées y font
+                    // référence (suivi, historique, export). On le retire seulement de la vente,
+                    // ce qui le cache aux clients.
+                    $stmt = $pdo->prepare("SELECT COUNT(*) FROM commande_details WHERE plat_id = ?");
+                    $stmt->execute([$plat_id]);
+
+                    if ((int) $stmt->fetchColumn() > 0) {
+                        $pdo->prepare("UPDATE plats SET disponible = 0 WHERE id = ? AND restaurant_id = ?")
+                            ->execute([$plat_id, $restaurant_id]);
+                        $message = "Ce plat a déjà été commandé : il est gardé pour l'historique de vos commandes, mais il est maintenant indisponible et n'apparaît plus aux clients.";
+                    } else {
+                        $stmt = $pdo->prepare("DELETE FROM plats WHERE id = ? AND restaurant_id = ?");
+                        $stmt->execute([$plat_id, $restaurant_id]);
+
+                        // Effacer la photo (et sa version WebP) seulement une fois le plat supprimé,
+                        // et seulement si aucun autre plat ne l'utilise
+                        if ($plat['photo']) {
+                            $stmt = $pdo->prepare("SELECT COUNT(*) FROM plats WHERE photo = ?");
+                            $stmt->execute([$plat['photo']]);
+                            if ((int) $stmt->fetchColumn() === 0) {
+                                $cheminPhoto = 'uploads/plats/' . basename($plat['photo']);
+                                foreach (array_unique([$cheminPhoto, preg_replace('/\.[^.\/]+$/', '.webp', $cheminPhoto)]) as $fichier) {
+                                    if (is_file($fichier)) {
+                                        unlink($fichier);
+                                    }
+                                }
+                            }
+                        }
+                        $message = "Plat supprimé avec succès !";
                     }
-                    $stmt = $pdo->prepare("DELETE FROM plats WHERE id = ? AND restaurant_id = ?");
-                    $stmt->execute([$plat_id, $restaurant_id]);
-                    $message = "Plat supprimé avec succès !";
                 }
             }
         }

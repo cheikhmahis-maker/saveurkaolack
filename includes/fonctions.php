@@ -566,6 +566,47 @@ function suiviTentativeAutorisee(PDO $pdo, string $ip): bool {
 }
 
 /**
+ * Crée la table limites_actions si elle n'existe pas encore (déploiement).
+ * Elle compte, par adresse IP, les actions qui envoient un email (ex. demande de
+ * partenariat), pour qu'on ne puisse pas utiliser le site pour envoyer du spam.
+ */
+function assurerSchemaLimitesActions(PDO $pdo): void {
+    try {
+        $pdo->query("SELECT 1 FROM limites_actions LIMIT 0");
+    } catch (PDOException $e) {
+        $pdo->exec("CREATE TABLE limites_actions (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            action VARCHAR(50) NOT NULL,
+            ip VARCHAR(45) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_action_ip (action, ip),
+            KEY idx_created_at (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+    }
+}
+
+/**
+ * Autorise une action au plus $max fois par adresse IP sur les $minutes dernières minutes.
+ *
+ * @return bool True si l'action est autorisée (elle est alors comptée)
+ */
+function actionAutorisee(PDO $pdo, string $action, string $ip, int $max, int $minutes): bool {
+    assurerSchemaLimitesActions($pdo);
+
+    $pdo->prepare("DELETE FROM limites_actions WHERE action = ? AND created_at < DATE_SUB(NOW(), INTERVAL " . (int) $minutes . " MINUTE)")
+        ->execute([$action]);
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM limites_actions WHERE action = ? AND ip = ?");
+    $stmt->execute([$action, $ip]);
+    if ((int) $stmt->fetchColumn() >= $max) {
+        return false;
+    }
+
+    $pdo->prepare("INSERT INTO limites_actions (action, ip) VALUES (?, ?)")->execute([$action, $ip]);
+    return true;
+}
+
+/**
  * =====================================================
  * FONCTIONS DE SECURITE UPLOAD
  * =====================================================

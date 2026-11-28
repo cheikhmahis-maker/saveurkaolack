@@ -32,6 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validation
     if (!verifierTokenCSRF($_POST['csrf_token'] ?? '')) {
         $erreur = "Erreur de sécurité. Veuillez réessayer.";
+    } elseif (!empty($_POST['site_web'])) {
+        // Champ piège invisible pour un humain : seul un robot le remplit. On fait
+        // comme si la demande était envoyée, sans rien enregistrer ni envoyer d'email.
+        $message = "Demande envoyée avec succès ! L'équipe va étudier votre demande.";
     } elseif (empty($nom) || empty($proprietaire) || empty($telephone) || empty($email) || empty($adresse)) {
         $erreur = "Veuillez remplir tous les champs obligatoires.";
     } elseif (!telephoneValide($telephone)) {
@@ -47,6 +51,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$email]);
             if ($stmt->fetch()) {
                 $erreur = "Un restaurant avec cet email existe déjà.";
+            } elseif (!actionAutorisee($pdo, 'demande_partenaire', $_SERVER['REMOTE_ADDR'] ?? 'unknown', 5, 24 * 60)) {
+                // Chaque demande envoie un email depuis le compte Gmail du site : sans limite,
+                // le formulaire pourrait servir à envoyer du spam et faire bloquer ce compte.
+                $erreur = "Trop de demandes ont été envoyées depuis votre connexion aujourd'hui. Réessayez demain ou appelez-nous au " . SITE_TEL . ".";
             } else {
                 // Insérer le restaurant en attente
                 $stmt = $pdo->prepare("
@@ -152,6 +160,10 @@ require_once 'includes/header.php';
         </p>
         <form method="post" action="" class="mt-6 space-y-4">
             <?php echo champTokenCSRF(); ?>
+            <!-- Champ piège anti-robots : invisible, un humain le laisse vide -->
+            <div class="hidden" aria-hidden="true">
+                <label>Ne pas remplir ce champ <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label>
+            </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="resto" class="block text-sm font-medium text-[hsl(20_30%_14%)]">Nom du restaurant</label>
