@@ -39,23 +39,10 @@ try {
     $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE utilisateur_id = ? LIMIT 1");
     $stmt->execute([$_SESSION['id']]);
     $restaurant = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    // Si pas de restaurant lié, essayer de lier par email
-    if (!$restaurant) {
-        $user_email = $_SESSION['email'] ?? '';
-        if ($user_email) {
-            $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE email = ? AND (utilisateur_id IS NULL OR utilisateur_id = 0) LIMIT 1");
-            $stmt->execute([$user_email]);
-            $restaurant = $stmt->fetch(PDO::FETCH_ASSOC);
-            
-            if ($restaurant) {
-                // Lier le restaurant à cet utilisateur
-                $stmt = $pdo->prepare("UPDATE restaurants SET utilisateur_id = ? WHERE id = ?");
-                $stmt->execute([$_SESSION['id'], $restaurant['id']]);
-            }
-        }
-    }
-    
+
+    // Pas de rattachement automatique par email : l'email d'un compte n'est jamais
+    // vérifié, donc n'importe qui aurait pu récupérer un restaurant en attente.
+    // Le lien compte ↔ restaurant est créé uniquement par l'admin (creerCompteRestaurant).
     if (!$restaurant) {
         $erreur = "Aucun restaurant associé à votre compte. Veuillez contacter l'administrateur.";
     } else {

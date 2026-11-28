@@ -69,38 +69,15 @@ try {
     // Déterminer le nouveau statut
     $nouveau_statut = ($action === 'valider') ? 'actif' : 'refuse';
     
-    // Si validation, créer un compte utilisateur pour le restaurant
+    // Si validation, créer le compte de connexion du restaurant et lui envoyer ses identifiants
     $compte_info = '';
     if ($action === 'valider') {
-        // Utiliser les vraies coordonnées du restaurant
-        $email = $restaurant['email'];
-        $telephone = $restaurant['telephone'];
-        $mot_de_passe = bin2hex(random_bytes(4)); // 8 caractères aléatoires
-        $hash = password_hash($mot_de_passe, PASSWORD_DEFAULT);
-
-        // Vérifier si un compte existe déjà avec cet email
-        $stmt_check = $pdo->prepare("SELECT id FROM utilisateurs WHERE email = ? LIMIT 1");
-        $stmt_check->execute([$email]);
-        if ($stmt_check->fetch()) {
-            echo json_encode(['success' => false, 'message' => 'Un compte existe déjà avec cet email.']);
+        $compte = creerCompteRestaurant($pdo, $restaurant);
+        if (!$compte['ok']) {
+            echo json_encode(['success' => false, 'message' => $compte['message']]);
             exit();
         }
-
-        // Créer l'utilisateur avec les vraies informations
-        $stmt = $pdo->prepare("INSERT INTO utilisateurs (nom, prenom, email, telephone, password, role, statut) VALUES (?, ?, ?, ?, ?, 'restaurant', 'actif')");
-        $stmt->execute([$restaurant['nom'], 'Gérant', $email, $telephone, $hash]);
-        $utilisateur_id = $pdo->lastInsertId();
-        
-        // Lier l'utilisateur au restaurant
-        $stmt = $pdo->prepare("UPDATE restaurants SET utilisateur_id = ? WHERE id = ?");
-        $stmt->execute([$utilisateur_id, $restaurant_id]);
-
-        // Envoyer les identifiants par email au restaurant
-        $email_envoye = envoyerEmailIdentifiantsRestaurant($restaurant['nom'], $email, $mot_de_passe);
-
-        $compte_info = $email_envoye
-            ? " | Identifiants envoyés par email à $email"
-            : " | ⚠️ Email non envoyé — transmettez-les manuellement : Login: $email | Mot de passe: $mot_de_passe";
+        $compte_info = $compte['message'];
     }
     
     // Mettre à jour le statut

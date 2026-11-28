@@ -324,6 +324,43 @@ HTML;
 }
 
 /**
+ * Crée le compte de connexion d'un restaurant qui n'en a pas encore, le lie au
+ * restaurant et lui envoie ses identifiants par email.
+ * C'est le seul endroit où un compte restaurant est créé (validation d'une demande
+ * ou activation par l'admin) : l'inscription publique ne crée que des comptes clients.
+ *
+ * @param array $restaurant Ligne de la table restaurants (id, nom, email, telephone)
+ * @return array ['ok' => bool, 'message' => string] — message à afficher à l'admin
+ */
+function creerCompteRestaurant(PDO $pdo, array $restaurant): array {
+    $email = $restaurant['email'] ?? '';
+
+    // Un compte avec un email invalide ne pourrait jamais se connecter
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'message' => "L'email de ce restaurant n'est pas valide. Corrigez-le avec le bouton ✉️ Email, puis réessayez."];
+    }
+
+    $stmt = $pdo->prepare("SELECT id FROM utilisateurs WHERE email = ? LIMIT 1");
+    $stmt->execute([$email]);
+    if ($stmt->fetch()) {
+        return ['ok' => false, 'message' => 'Un compte existe déjà avec cet email.'];
+    }
+
+    $mot_de_passe = bin2hex(random_bytes(4)); // 8 caractères aléatoires
+    $stmt = $pdo->prepare("INSERT INTO utilisateurs (nom, prenom, email, telephone, password, role, statut) VALUES (?, ?, ?, ?, ?, 'restaurant', 'actif')");
+    $stmt->execute([$restaurant['nom'], 'Gérant', $email, $restaurant['telephone'] ?? null, password_hash($mot_de_passe, PASSWORD_DEFAULT)]);
+
+    $stmt = $pdo->prepare("UPDATE restaurants SET utilisateur_id = ? WHERE id = ?");
+    $stmt->execute([$pdo->lastInsertId(), $restaurant['id']]);
+
+    $email_envoye = envoyerEmailIdentifiantsRestaurant($restaurant['nom'], $email, $mot_de_passe);
+
+    return ['ok' => true, 'message' => $email_envoye
+        ? " | Identifiants envoyés par email à $email"
+        : " | ⚠️ Email non envoyé — transmettez-les manuellement : Login: $email | Mot de passe: $mot_de_passe"];
+}
+
+/**
  * Ajoute la colonne fcm_token à la table restaurants si absente
  * (jeton d'appareil pour les notifications push navigateur/mobile)
  */

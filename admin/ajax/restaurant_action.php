@@ -7,6 +7,7 @@ session_start();
 require_once '../../includes/config.php';
 require_once '../../includes/db.php';
 require_once '../../includes/fonctions.php';
+require_once '../../includes/notifications.php';
 
 header('Content-Type: application/json');
 
@@ -35,9 +36,29 @@ try {
     
     switch ($action) {
         case 'activer':
+            $stmt = $pdo->prepare("SELECT id, nom, email, telephone, utilisateur_id FROM restaurants WHERE id = ?");
+            $stmt->execute([$restaurant_id]);
+            $resto = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$resto) {
+                echo json_encode(['success' => false, 'message' => 'Restaurant introuvable']);
+                break;
+            }
+
+            // Un restaurant activé sans compte de connexion (ex. demande refusée puis
+            // réactivée) reçoit son compte ici, sinon son gérant ne pourrait jamais se connecter.
+            $compte_info = '';
+            if (empty($resto['utilisateur_id'])) {
+                $compte = creerCompteRestaurant($pdo, $resto);
+                if (!$compte['ok']) {
+                    echo json_encode(['success' => false, 'message' => $compte['message']]);
+                    break;
+                }
+                $compte_info = $compte['message'];
+            }
+
             $stmt = $pdo->prepare("UPDATE restaurants SET statut = 'actif' WHERE id = ?");
             $stmt->execute([$restaurant_id]);
-            echo json_encode(['success' => true, 'message' => 'Restaurant activé avec succès']);
+            echo json_encode(['success' => true, 'message' => 'Restaurant activé avec succès' . $compte_info]);
             break;
             
         case 'suspendre':

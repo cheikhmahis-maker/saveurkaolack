@@ -822,6 +822,9 @@ function envoyerEmailConfirmation(string $emailDestinataire, string $prenom, str
     // Sujet
     $sujet = "Confirmation commande #{$numeroTracking} - Saveur Kaolack";
     
+    // Vrai numéro de contact du site (config.php), affiché au client dans l'email
+    $siteTel = SITE_TEL;
+
     // Formater le total pour l'email
     $totalFormate = number_format($total, 0, ',', ' ');
     
@@ -856,7 +859,7 @@ function envoyerEmailConfirmation(string $emailDestinataire, string $prenom, str
         
         <p style="font-size: 12px; color: #666;">
             Gardez ce email, il contient votre numéro de commande pour suivre votre livraison.<br>
-            Si vous avez des questions, contactez-nous au 77 123 45 67.
+            Si vous avez des questions, contactez-nous au {$siteTel}.
         </p>
         
         <p>Merci de votre confiance !<br>
@@ -875,7 +878,7 @@ HTML;
     $messageTexte .= "Détail :\n{$articlesTexte}\n";
     $messageTexte .= "Suivre votre commande : {$urlSuivi}\n\n";
     $messageTexte .= "Gardez ce email pour retrouver votre numéro de commande.\n";
-    $messageTexte .= "Questions ? 77 123 45 67\n\n";
+    $messageTexte .= "Questions ? {$siteTel}\n\n";
     $messageTexte .= "Merci !\nSaveur Kaolack";
     
     // Essayer d'envoyer via PHPMailer si disponible

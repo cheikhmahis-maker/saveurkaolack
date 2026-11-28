@@ -147,7 +147,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $telephone = isset($_POST['telephone']) ? trim($_POST['telephone']) : '';
     $password = isset($_POST['password']) ? $_POST['password'] : '';
     $password_confirm = isset($_POST['password_confirm']) ? $_POST['password_confirm'] : '';
-    $role = isset($_POST['role']) ? $_POST['role'] : 'client'; // Par défaut client
+    // Cette page ne crée que des comptes clients. Un compte restaurant est créé par
+    // l'admin quand il valide une demande "Devenir partenaire" : sinon n'importe qui
+    // pourrait se déclarer restaurateur avec l'email d'un restaurant et prendre sa place.
+    $role = 'client';
     
     // Validation
     if (empty($nom) || empty($prenom) || empty($email) || empty($password)) {
@@ -160,8 +163,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $erreur = 'Le mot de passe doit contenir au moins 8 caractères.';
     } elseif ($password !== $password_confirm) {
         $erreur = 'Les mots de passe ne correspondent pas.';
-    } elseif (!in_array($role, ['client', 'restaurant'])) {
-        $erreur = 'Type de compte invalide.';
     } elseif (!verifierTokenCSRF($_POST['csrf_token'] ?? '')) {
         $erreur = 'Erreur de sécurité : session invalide. Veuillez réessayer.';
     } else {
@@ -287,26 +288,7 @@ require_once 'includes/header.php';
         <form method="POST" action="" class="mt-6 space-y-4">
             <?php echo champTokenCSRF(); ?>
             <input type="hidden" name="action" value="inscription">
-            
-            <!-- Type de compte -->
-            <div>
-                <label class="block text-sm font-medium text-[hsl(20_30%_14%)]">Type de compte *</label>
-                <div class="mt-1.5 grid grid-cols-2 gap-3">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="role" value="client" checked class="peer sr-only">
-                        <div class="rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 text-center text-sm peer-checked:border-[hsl(14_72%_46%)] peer-checked:bg-[hsl(14_72%_46%)] peer-checked:text-white">
-                            Client
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="role" value="restaurant" class="peer sr-only">
-                        <div class="rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 text-center text-sm peer-checked:border-[hsl(14_72%_46%)] peer-checked:bg-[hsl(14_72%_46%)] peer-checked:text-white">
-                            Restaurateur
-                        </div>
-                    </label>
-                </div>
-            </div>
-            
+
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label for="prenom-up" class="block text-sm font-medium text-[hsl(20_30%_14%)]">Prénom *</label>
