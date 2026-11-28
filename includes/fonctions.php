@@ -310,6 +310,14 @@ function e(string $texte): string {
 }
 
 /**
+ * Affiche une information légale réglée dans config.php (constantes LEGAL_*),
+ * ou un repère « [à compléter] » bien visible tant qu'elle est vide.
+ */
+function infoLegale(string $valeur): string {
+    return $valeur !== '' ? e($valeur) : '<span class="a-completer">[à compléter]</span>';
+}
+
+/**
  * Redirige vers une URL
  * 
  * @param string $url URL de destination

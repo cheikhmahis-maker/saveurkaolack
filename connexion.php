@@ -335,6 +335,10 @@ require_once 'includes/header.php';
                     <input type="password" name="password_confirm" id="pwd-confirm" required minlength="8" class="h-11 w-full rounded-xl border border-[hsl(30_25%_86%)] pl-10 pr-4 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20" placeholder="Répétez votre mot de passe">
                 </div>
             </div>
+            <p class="text-xs text-[hsl(25_15%_42%)]">
+                En créant un compte, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
+                et notre <a href="<?php echo BASE_URL; ?>confidentialite.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
+            </p>
             <button type="submit" class="h-12 w-full rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] text-base font-medium shadow-warm hover:opacity-90 transition-opacity">
                 Créer mon compte
             </button>

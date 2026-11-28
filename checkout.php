@@ -308,7 +308,12 @@ require_once 'includes/header.php';
                             class="mt-6 h-14 w-full rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] text-lg font-semibold shadow-warm hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed">
                         COMMANDER MAINTENANT
                     </button>
-                    
+
+                    <p class="text-center text-xs text-[hsl(25_15%_42%)]">
+                        En commandant, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
+                        et notre <a href="<?php echo BASE_URL; ?>confidentialite.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
+                    </p>
+
                     <!-- Message rassurant -->
                     <p class="text-center text-sm text-[hsl(25_15%_42%)]">
                         <svg xmlns="http://www.w3.org/2000/svg" class="mr-1 inline h-4 w-4 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">

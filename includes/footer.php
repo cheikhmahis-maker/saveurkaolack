@@ -38,6 +38,11 @@
             </div>
         </div>
         <div class="border-t border-[hsl(30_25%_86%)]/60 py-5 text-center text-xs text-[hsl(25_15%_42%)]">
+            <nav class="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1" aria-label="Informations légales">
+                <a href="<?php echo BASE_URL; ?>mentions_legales.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Mentions légales</a>
+                <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Conditions d'utilisation</a>
+                <a href="<?php echo BASE_URL; ?>confidentialite.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Confidentialité</a>
+            </nav>
             &copy; <?php echo date('Y'); ?> Saveur Kaolack — Fait avec amour au Saloum.
         </div>
     </footer>

@@ -86,6 +86,18 @@ define('SITE_EMAIL',   'saveurkaolack1@gmail.com');
 define('SITE_TEL',     '+221 78 521 65 68');
 define('SITE_ADRESSE', 'Kaolack, Sénégal');
 
+// ─── Informations légales (pages Mentions légales, Conditions, Confidentialité) ─
+// ⚠️ À COMPLÉTER avant l'ouverture. Tant qu'une valeur est vide, le site affiche
+// « [à compléter] » à sa place : on ne publie jamais une information inventée.
+define('LEGAL_EDITEUR',         ''); // Nom de l'entreprise (ou du responsable si entreprise individuelle)
+define('LEGAL_FORME_JURIDIQUE', ''); // Ex : Entreprise individuelle, SARL, SUARL, GIE
+define('LEGAL_ADRESSE',         ''); // Adresse complète (quartier, rue, Kaolack)
+define('LEGAL_NINEA',           ''); // Numéro NINEA
+define('LEGAL_RCCM',            ''); // Numéro au Registre du commerce (RCCM)
+define('LEGAL_RESPONSABLE',     ''); // Prénom et nom du responsable de la publication
+define('LEGAL_HEBERGEUR',       ''); // Nom, adresse et site web de l'hébergeur
+define('LEGAL_RECEPISSE_CDP',   ''); // Numéro de récépissé de la déclaration à la CDP, une fois obtenu
+
 // ─── Uploads ─────────────────────────────────────────────────────────────────
 define('UPLOAD_MAX_SIZE',   2097152);
 define('UPLOAD_MAX_WIDTH',  1920);
