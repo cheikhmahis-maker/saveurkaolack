@@ -88,42 +88,66 @@ try {
             break;
             
         case 'supprimer':
+            // Noter ce qu'il faudra nettoyer après la suppression (compte, images)
+            $stmt = $pdo->prepare("SELECT utilisateur_id, photo_banniere, logo, photo_resto FROM restaurants WHERE id = ?");
+            $stmt->execute([$restaurant_id]);
+            $resto = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$resto) {
+                echo json_encode(['success' => false, 'message' => 'Restaurant introuvable']);
+                break;
+            }
+            $stmt = $pdo->prepare("SELECT photo FROM plats WHERE restaurant_id = ?");
+            $stmt->execute([$restaurant_id]);
+            $photos_plats = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
             $pdo->beginTransaction();
             try {
-                // Supprimer les plats du restaurant
-                $stmt = $pdo->prepare("DELETE FROM plats WHERE restaurant_id = ?");
-                $stmt->execute([$restaurant_id]);
-
-                // Supprimer les détails de commandes
+                // L'ordre compte : les lignes de commande pointent vers les commandes ET vers
+                // les plats, elles doivent partir en premier, sinon la base refuse de
+                // supprimer les plats (c'est ce qui faisait échouer le bouton « Suppr. »).
                 $stmt = $pdo->prepare("DELETE FROM commande_details WHERE commande_id IN (SELECT id FROM commandes WHERE restaurant_id = ?)");
                 $stmt->execute([$restaurant_id]);
 
-                // Supprimer les commandes
+                // Cas anormal : une commande d'un autre restaurant contenant un de ces plats.
+                // On garde cette commande et on retire seulement le lien vers le plat.
+                $stmt = $pdo->prepare("UPDATE commande_details SET plat_id = NULL WHERE plat_id IN (SELECT id FROM plats WHERE restaurant_id = ?)");
+                $stmt->execute([$restaurant_id]);
+
+                $stmt = $pdo->prepare("DELETE FROM avis WHERE restaurant_id = ?");
+                $stmt->execute([$restaurant_id]);
+
                 $stmt = $pdo->prepare("DELETE FROM commandes WHERE restaurant_id = ?");
                 $stmt->execute([$restaurant_id]);
 
-                // Récupérer l'utilisateur associé avant de supprimer
-                $stmt = $pdo->prepare("SELECT utilisateur_id FROM restaurants WHERE id = ?");
+                $stmt = $pdo->prepare("DELETE FROM plats WHERE restaurant_id = ?");
                 $stmt->execute([$restaurant_id]);
-                $resto = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                // Supprimer le restaurant
                 $stmt = $pdo->prepare("DELETE FROM restaurants WHERE id = ?");
                 $stmt->execute([$restaurant_id]);
 
-                // Supprimer l'utilisateur associé
-                if ($resto && $resto['utilisateur_id']) {
+                // Supprimer le compte de connexion du restaurant
+                if ($resto['utilisateur_id']) {
                     $stmt = $pdo->prepare("DELETE FROM utilisateurs WHERE id = ? AND role = 'restaurant'");
                     $stmt->execute([$resto['utilisateur_id']]);
                 }
 
                 $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'Restaurant supprimé définitivement']);
             } catch (PDOException $e) {
                 $pdo->rollBack();
                 error_log('Erreur suppression restaurant: ' . $e->getMessage());
                 echo json_encode(['success' => false, 'message' => 'Erreur lors de la suppression. Aucune donnée modifiée.']);
+                break;
             }
+
+            // Une fois tout supprimé en base : effacer les images qui ne servent plus
+            foreach ($photos_plats as $photo) {
+                supprimerImageSiInutilisee($pdo, PLATS_PATH, $photo, 'plats', 'photo');
+            }
+            supprimerImageSiInutilisee($pdo, BANNIERES_PATH, $resto['photo_banniere'], 'restaurants', 'photo_banniere');
+            supprimerImageSiInutilisee($pdo, LOGOS_PATH, $resto['logo'], 'restaurants', 'logo');
+            supprimerImageSiInutilisee($pdo, RESTOS_PATH, $resto['photo_resto'], 'restaurants', 'photo_resto');
+
+            echo json_encode(['success' => true, 'message' => 'Restaurant supprimé définitivement']);
             break;
             
         default:

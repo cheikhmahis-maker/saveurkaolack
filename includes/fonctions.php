@@ -71,6 +71,34 @@ function afficherImagePlat(?string $nom_fichier, string $alt = '', string $class
 }
 
 /**
+ * Efface une image du dossier uploads (et sa version WebP) si plus aucune ligne de
+ * la table ne l'utilise. À appeler après la suppression d'un plat ou d'un restaurant.
+ *
+ * @param string      $dossier Dossier de l'image (ex : PLATS_PATH)
+ * @param string|null $fichier Nom du fichier tel qu'enregistré en base
+ * @param string      $table   Table à vérifier ('plats' ou 'restaurants')
+ * @param string      $colonne Colonne qui contient le nom du fichier
+ */
+function supprimerImageSiInutilisee(PDO $pdo, string $dossier, ?string $fichier, string $table, string $colonne): void {
+    if (empty($fichier)) {
+        return;
+    }
+
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM `$table` WHERE `$colonne` = ?");
+    $stmt->execute([$fichier]);
+    if ((int) $stmt->fetchColumn() > 0) {
+        return; // encore utilisée par un autre plat ou restaurant
+    }
+
+    $chemin = rtrim($dossier, '/\\') . DIRECTORY_SEPARATOR . basename($fichier);
+    foreach (array_unique([$chemin, preg_replace('/\.[^.\/\\\\]+$/', '.webp', $chemin)]) as $f) {
+        if (is_file($f)) {
+            unlink($f);
+        }
+    }
+}
+
+/**
  * Retourne l'URL de la version WebP d'une image si elle existe à côté du fichier d'origine.
  *
  * @param string $chemin_complet Chemin disque de l'image d'origine

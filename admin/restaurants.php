@@ -469,7 +469,7 @@ function soumettreEmail(e) {
 
 // ─── SUPPRIMER UN RESTAURANT ───
 function supprimerRestaurant(restaurantId, nomRestaurant) {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer définitivement "${nomRestaurant}" ?\n\nCette action est irréversible !`)) {
+    if (!confirm(`Supprimer définitivement "${nomRestaurant}" ?\n\nSon menu, ses commandes et ses avis seront aussi supprimés. C'est irréversible.\n\nPour garder l'historique des commandes, utilisez plutôt « Suspendre ».`)) {
         return;
     }
     

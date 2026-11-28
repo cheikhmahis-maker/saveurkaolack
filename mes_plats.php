@@ -150,20 +150,8 @@ try {
                         $stmt = $pdo->prepare("DELETE FROM plats WHERE id = ? AND restaurant_id = ?");
                         $stmt->execute([$plat_id, $restaurant_id]);
 
-                        // Effacer la photo (et sa version WebP) seulement une fois le plat supprimé,
-                        // et seulement si aucun autre plat ne l'utilise
-                        if ($plat['photo']) {
-                            $stmt = $pdo->prepare("SELECT COUNT(*) FROM plats WHERE photo = ?");
-                            $stmt->execute([$plat['photo']]);
-                            if ((int) $stmt->fetchColumn() === 0) {
-                                $cheminPhoto = 'uploads/plats/' . basename($plat['photo']);
-                                foreach (array_unique([$cheminPhoto, preg_replace('/\.[^.\/]+$/', '.webp', $cheminPhoto)]) as $fichier) {
-                                    if (is_file($fichier)) {
-                                        unlink($fichier);
-                                    }
-                                }
-                            }
-                        }
+                        // Effacer la photo seulement une fois le plat supprimé
+                        supprimerImageSiInutilisee($pdo, PLATS_PATH, $plat['photo'], 'plats', 'photo');
                         $message = "Plat supprimé avec succès !";
                     }
                 }
