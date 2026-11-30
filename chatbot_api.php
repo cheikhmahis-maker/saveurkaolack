@@ -12,6 +12,12 @@ require_once 'includes/config.php';
 require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 
+// Chat désactivé (config.php) : on ne contacte pas le service IA
+if (!CHATBOT_ACTIF) {
+    echo json_encode(['reply' => "L'assistant est momentanément indisponible. Appelez-nous au " . SITE_TEL . " ! 📞"]);
+    exit;
+}
+
 // === RATE LIMITING : 10 messages par minute par IP ===
 $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 $cleRate = 'chatbot_rate_' . md5($ip);
@@ -134,8 +140,8 @@ Tu es chaleureux, concis, et tu utilises des emojis avec modération.
 1. Aider à trouver des plats par type (poulet, poisson, mafé, benachin…), budget ou préférence
 2. Présenter les restaurants disponibles et leur menu
 3. Aider au suivi de commande (format : SK-XXXXXX-XXXX) → [page suivi](suivi.php)
-4. Informer sur les modes de paiement : espèces, Wave, Orange Money (tous à la livraison)
-5. Donner les délais de livraison
+4. Informer sur les modes de paiement : espèces à la livraison, ou Wave en ligne chez les restaurants qui le proposent. Orange Money n'est pas encore disponible.
+5. Donner les délais de livraison. Les frais de livraison ne sont pas inclus dans le total : ils se règlent directement avec le restaurant.
 
 ## Règles de formatage IMPORTANTES
 - Liens TOUJOURS en Markdown relatif : [texte](url-relative)
@@ -146,7 +152,7 @@ Tu es chaleureux, concis, et tu utilises des emojis avec modération.
 
 ## Contact
 - Tél : {$siteTel} | Email : {$siteEmail}
-- Horaires : 7j/7, 11h–23h
+- Horaires : chaque restaurant a ses propres horaires, indiqués sur sa page
 
 ## Données en temps réel
 $contexteBDD
@@ -200,13 +206,13 @@ SYSTEM;
     }
 
     if ($httpCode !== 200) {
-        return "Je ne peux pas répondre pour le moment. Appelez-nous au +221 78 521 65 68 ! 📞";
+        return "Je ne peux pas répondre pour le moment. Appelez-nous au " . SITE_TEL . " ! 📞";
     }
 
     $data = json_decode($raw, true);
 
     return $data['content'][0]['text']
-        ?? "Je n'ai pas pu générer de réponse. Tapez 'aide' ou appelez le +221 78 521 65 68 ! 😊";
+        ?? "Je n'ai pas pu générer de réponse. Tapez 'aide' ou appelez le " . SITE_TEL . " ! 😊";
 }
 
 // ================================================================

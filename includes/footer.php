@@ -48,7 +48,7 @@
     </footer>
     
     <!-- Assistant Virtuel (masqué sur les tableaux de bord resto/admin : cache la barre de navigation mobile) -->
-    <?php if (empty($isDashboardPage)): ?>
+    <?php if (empty($isDashboardPage) && CHATBOT_ACTIF): ?>
     <script src="<?php echo BASE_URL; ?>assets/js/chatbot.min.js"></script>
     <?php endif; ?>
 </body>

@@ -161,7 +161,8 @@ require_once 'includes/header.php';
                 </div>
             </div>
 
-            <!-- Assistant IA Card (cliquable) -->
+            <!-- Assistant IA Card (cliquable) — affichée seulement si le chat est actif (config.php) -->
+            <?php if (CHATBOT_ACTIF): ?>
             <button onclick="var t=document.getElementById('chatbot-toggle'); if(t) t.click();" class="absolute -bottom-6 -left-4 hidden w-56 rounded-2xl bg-[hsl(36_50%_98%)] p-3 shadow-warm md:block hover:shadow-lg hover:scale-105 transition-all cursor-pointer text-left">
                 <div class="flex items-center gap-3">
                     <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-sun">
@@ -178,6 +179,7 @@ require_once 'includes/header.php';
                     <span class="text-xs bg-[hsl(14_72%_46%)] text-white px-2 py-1 rounded-full">Cliquez pour discuter !</span>
                 </div>
             </button>
+            <?php endif; ?>
         </div>
     </div>
 </section>
