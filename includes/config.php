@@ -36,12 +36,19 @@ if (ENVIRONMENT === 'production') {
 // ─── URL de base — détectée automatiquement ───────────────────────────────────
 // En local  → http://localhost/saveur-php/
 // En ligne  → https://www.votredomaine.sn/  (racine du domaine)
+// ⚠️ À REMPLIR dès que le nom de domaine est acheté, sans « https:// » ni « / »
+// (ex : 'www.monsite.com'). Sert à fabriquer les liens des emails (suivi, mot de passe
+// oublié) : on ne se fie pas au nom de site envoyé par le visiteur, qui peut être falsifié.
+define('SITE_DOMAINE', '');
+
 if (!defined('BASE_URL')) {
     if ($_is_local) {
         define('BASE_URL', 'http://localhost/saveur-php/');
     } else {
-        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        define('BASE_URL', $protocol . '://' . $_host . '/');
+        // En ligne, le site fonctionne uniquement en HTTPS (redirection dans .htaccess,
+        // cookies sécurisés). On ne devine pas le protocole depuis la requête : derrière
+        // un proxy de l'hébergeur, PHP peut se croire en HTTP et les styles ne chargeraient plus.
+        define('BASE_URL', 'https://' . (SITE_DOMAINE !== '' ? SITE_DOMAINE : $_host) . '/');
     }
 }
 

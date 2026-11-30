@@ -123,30 +123,16 @@ function envoyerEmailRestaurant(
 </html>
 HTML;
 
-    $phpmailerPath = __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-    if (file_exists($phpmailerPath)) {
-        try {
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/Exception.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/SMTP.php';
-            $mail             = new PHPMailer\PHPMailer\PHPMailer(true);
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = defined('SMTP_EMAIL')    ? SMTP_EMAIL    : '';
-            $mail->Password   = defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '';
-            $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = 587;
-            $mail->CharSet    = 'UTF-8';
-            $mail->setFrom('noreply@saveurkaolack.sn', 'Saveur Kaolack');
+    try {
+        $mail = creerMailer(); // réglages d'envoi communs (fonctions.php)
+        if ($mail) {
             $mail->addAddress($email_resto, $nom_resto);
-            $mail->Subject    = $sujet;
-            $mail->isHTML(true);
-            $mail->Body       = $html;
+            $mail->Subject = $sujet;
+            $mail->Body    = $html;
             return $mail->send();
-        } catch (Exception $e) {
-            error_log("Email restaurant erreur: " . $e->getMessage());
         }
+    } catch (Exception $e) {
+        error_log("Email restaurant erreur: " . $e->getMessage());
     }
 
     $headers  = "MIME-Version: 1.0\r\n";
@@ -205,30 +191,16 @@ HTML;
 
     $sujet = "Votre demande a bien été reçue — Saveur Kaolack";
 
-    $phpmailerPath = __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-    if (file_exists($phpmailerPath)) {
-        try {
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/Exception.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/SMTP.php';
-            $mail             = new PHPMailer\PHPMailer\PHPMailer(true);
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = defined('SMTP_EMAIL')    ? SMTP_EMAIL    : '';
-            $mail->Password   = defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '';
-            $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = 587;
-            $mail->CharSet    = 'UTF-8';
-            $mail->setFrom('noreply@saveurkaolack.sn', 'Saveur Kaolack');
+    try {
+        $mail = creerMailer(); // réglages d'envoi communs (fonctions.php)
+        if ($mail) {
             $mail->addAddress($email_resto, $nom_resto);
-            $mail->Subject    = $sujet;
-            $mail->isHTML(true);
-            $mail->Body       = $html;
+            $mail->Subject = $sujet;
+            $mail->Body    = $html;
             return $mail->send();
-        } catch (Exception $e) {
-            error_log("Email confirmation partenaire erreur: " . $e->getMessage());
         }
+    } catch (Exception $e) {
+        error_log("Email confirmation partenaire erreur: " . $e->getMessage());
     }
 
     $headers  = "MIME-Version: 1.0\r\n";
@@ -291,30 +263,16 @@ HTML;
 
     $sujet = "🎉 Votre restaurant est validé — vos identifiants Saveur Kaolack";
 
-    $phpmailerPath = __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-    if (file_exists($phpmailerPath)) {
-        try {
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/Exception.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/SMTP.php';
-            $mail             = new PHPMailer\PHPMailer\PHPMailer(true);
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = defined('SMTP_EMAIL')    ? SMTP_EMAIL    : '';
-            $mail->Password   = defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '';
-            $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = 587;
-            $mail->CharSet    = 'UTF-8';
-            $mail->setFrom('noreply@saveurkaolack.sn', 'Saveur Kaolack');
+    try {
+        $mail = creerMailer(); // réglages d'envoi communs (fonctions.php)
+        if ($mail) {
             $mail->addAddress($email_resto, $nom_resto);
-            $mail->Subject    = $sujet;
-            $mail->isHTML(true);
-            $mail->Body       = $html;
+            $mail->Subject = $sujet;
+            $mail->Body    = $html;
             return $mail->send();
-        } catch (Exception $e) {
-            error_log("Email identifiants restaurant erreur: " . $e->getMessage());
         }
+    } catch (Exception $e) {
+        error_log("Email identifiants restaurant erreur: " . $e->getMessage());
     }
 
     $headers  = "MIME-Version: 1.0\r\n";

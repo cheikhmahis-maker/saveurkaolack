@@ -22,7 +22,9 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,           // Lancer exceptions en cas d'erreur
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,      // Retourner tableaux associatifs
         PDO::ATTR_EMULATE_PREPARES => false,                   // Désactiver émulation prepared statements
-        PDO::ATTR_PERSISTENT => true,                          // Connexions persistantes pour performance
+        // Pas de connexion persistante : sur un hébergement mutualisé (LWS…), elles restent
+        // ouvertes et peuvent dépasser la limite de connexions simultanées autorisée.
+        PDO::ATTR_PERSISTENT => false,
         PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES " . DB_CHARSET . " COLLATE utf8mb4_unicode_ci"
     ];
     

@@ -871,6 +871,48 @@ function genererVersionWebP(string $cheminFichier): bool {
 }
 
 /**
+ * Prépare un email à envoyer par SMTP (PHPMailer) avec les réglages du compte d'envoi.
+ * Seul endroit où ces réglages sont écrits : tous les emails du site passent par ici.
+ *
+ * Réglages dans includes/secrets.php : SMTP_EMAIL et SMTP_PASSWORD, plus, si besoin,
+ * SMTP_HOST et SMTP_PORT (par défaut Gmail : smtp.gmail.com, port 587). Exemple si
+ * l'hébergeur bloque le port 587 : define('SMTP_PORT', 465);
+ *
+ * @return PHPMailer\PHPMailer\PHPMailer|null null si PHPMailer n'est pas installé (dossier vendor/ absent)
+ */
+function creerMailer(): ?PHPMailer\PHPMailer\PHPMailer {
+    $dossier = __DIR__ . '/../vendor/phpmailer/phpmailer/src/';
+    if (!file_exists($dossier . 'PHPMailer.php')) {
+        return null;
+    }
+    require_once $dossier . 'Exception.php';
+    require_once $dossier . 'PHPMailer.php';
+    require_once $dossier . 'SMTP.php';
+
+    $port   = defined('SMTP_PORT') ? (int) SMTP_PORT : 587;
+    $compte = defined('SMTP_EMAIL') ? SMTP_EMAIL : '';
+
+    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host       = (defined('SMTP_HOST') && SMTP_HOST !== '') ? SMTP_HOST : 'smtp.gmail.com';
+    $mail->SMTPAuth   = true;
+    $mail->Username   = $compte;
+    $mail->Password   = defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '';
+    // Port 465 : connexion chiffrée dès le départ (SSL) ; 587 : chiffrement négocié (STARTTLS)
+    $mail->SMTPSecure = $port === 465
+        ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
+        : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->Port       = $port;
+    $mail->CharSet    = 'UTF-8';
+    $mail->isHTML(true);
+    // L'expéditeur est le compte d'envoi lui-même : une autre adresse serait remplacée
+    // par Gmail, ou ferait classer l'email en spam chez un autre fournisseur.
+    $mail->setFrom($compte !== '' ? $compte : SITE_EMAIL, 'Saveur Kaolack');
+
+    return $mail;
+}
+
+/**
  * Envoie un email de confirmation de commande
  * 
  * @param string $emailDestinataire Email du client
@@ -958,36 +1000,19 @@ HTML;
     $messageTexte .= "Questions ? {$siteTel}\n\n";
     $messageTexte .= "Merci !\nSaveur Kaolack";
     
-    // Essayer d'envoyer via PHPMailer si disponible
-    $phpmailerPath = __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-    if (file_exists($phpmailerPath)) {
-        try {
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/Exception.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-            require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/SMTP.php';
-            
-            $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-            $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
-            $mail->SMTPAuth   = true;
-            $mail->Username   = defined('SMTP_EMAIL')    ? SMTP_EMAIL    : '';
-            $mail->Password   = defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '';
-            $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port       = 587;
-            $mail->CharSet    = 'UTF-8';
-
-            $mail->setFrom(defined('SMTP_EMAIL') ? SMTP_EMAIL : 'noreply@saveurkaolack.sn', 'Saveur Kaolack');
+    // Envoi par SMTP (PHPMailer) si disponible
+    try {
+        $mail = creerMailer();
+        if ($mail) {
             $mail->addAddress($emailDestinataire);
             $mail->Subject = $sujet;
-            $mail->Body = $messageHtml;
+            $mail->Body    = $messageHtml;
             $mail->AltBody = $messageTexte;
-            $mail->isHTML(true);
-
             return $mail->send();
-        } catch (PHPMailer\PHPMailer\Exception $e) {
-            error_log("Erreur envoi email : " . $e->getMessage());
-            return false;
         }
+    } catch (PHPMailer\PHPMailer\Exception $e) {
+        error_log("Erreur envoi email : " . $e->getMessage());
+        return false;
     }
     
     // Fallback : mail() natif PHP (moins fiable)
@@ -1007,39 +1032,22 @@ HTML;
  * @return bool True si envoyé
  */
 function envoyerEmailSimple(string $destinataire, string $sujet, string $messageHtml): bool {
-    // Essayer PHPMailer d'abord
-    $phpmailerPath = __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-    if (file_exists($phpmailerPath)) {
-        require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/Exception.php';
-        require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/PHPMailer.php';
-        require_once __DIR__ . '/../vendor/phpmailer/phpmailer/src/SMTP.php';
-
-        // Jusqu'à 2 tentatives : une coupure réseau/DNS ponctuelle vers Gmail
-        // ne doit pas faire échouer l'envoi si une seconde tentative passerait.
-        for ($tentative = 1; $tentative <= 2; $tentative++) {
-            try {
-                $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-                $mail->isSMTP();
-                $mail->Host       = 'smtp.gmail.com';
-                $mail->SMTPAuth   = true;
-                $mail->Username   = defined('SMTP_EMAIL')    ? SMTP_EMAIL    : '';
-                $mail->Password   = defined('SMTP_PASSWORD') ? SMTP_PASSWORD : '';
-                $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-                $mail->Port       = 587;
-                $mail->CharSet    = 'UTF-8';
-
-                $mail->setFrom(defined('SMTP_EMAIL') ? SMTP_EMAIL : 'noreply@saveurkaolack.sn', 'Saveur Kaolack');
-                $mail->addAddress($destinataire);
-                $mail->Subject = $sujet;
-                $mail->Body = $messageHtml;
-                $mail->isHTML(true);
-
-                return $mail->send();
-            } catch (PHPMailer\PHPMailer\Exception $e) {
-                error_log("Erreur envoi email simple (tentative {$tentative}) : " . $e->getMessage());
-                if ($tentative < 2) {
-                    usleep(500000); // 0.5s avant de réessayer
-                }
+    // Jusqu'à 2 tentatives par SMTP : une coupure réseau/DNS ponctuelle vers le serveur
+    // d'envoi ne doit pas faire échouer l'envoi si une seconde tentative passerait.
+    for ($tentative = 1; $tentative <= 2; $tentative++) {
+        try {
+            $mail = creerMailer();
+            if (!$mail) {
+                break; // PHPMailer absent : on passe directement à mail()
+            }
+            $mail->addAddress($destinataire);
+            $mail->Subject = $sujet;
+            $mail->Body    = $messageHtml;
+            return $mail->send();
+        } catch (PHPMailer\PHPMailer\Exception $e) {
+            error_log("Erreur envoi email simple (tentative {$tentative}) : " . $e->getMessage());
+            if ($tentative < 2) {
+                usleep(500000); // 0.5s avant de réessayer
             }
         }
     }
