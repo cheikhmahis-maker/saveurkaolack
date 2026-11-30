@@ -96,12 +96,14 @@ define('SITE_ADRESSE', 'Kaolack, Sénégal');
 // ─── Informations légales (pages Mentions légales, Conditions, Confidentialité) ─
 // ⚠️ À COMPLÉTER avant l'ouverture. Tant qu'une valeur est vide, le site affiche
 // « [à compléter] » à sa place : on ne publie jamais une information inventée.
-define('LEGAL_EDITEUR',         ''); // Nom de l'entreprise (ou du responsable si entreprise individuelle)
-define('LEGAL_FORME_JURIDIQUE', ''); // Ex : Entreprise individuelle, SARL, SUARL, GIE
-define('LEGAL_ADRESSE',         ''); // Adresse complète (quartier, rue, Kaolack)
-define('LEGAL_NINEA',           ''); // Numéro NINEA
-define('LEGAL_RCCM',            ''); // Numéro au Registre du commerce (RCCM)
-define('LEGAL_RESPONSABLE',     ''); // Prénom et nom du responsable de la publication
+// Entreprise en cours de création (novembre 2026) : remplacer « En cours » par les vrais
+// numéros et la forme juridique dès l'immatriculation.
+define('LEGAL_EDITEUR',         'Saveur Kaolack'); // Nom de l'entreprise (ou du responsable si entreprise individuelle)
+define('LEGAL_FORME_JURIDIQUE', 'En cours de création'); // Ex : Entreprise individuelle, SARL, SUARL, GIE
+define('LEGAL_ADRESSE',         'Kaolack, Sénégal'); // Adresse complète (quartier, rue, Kaolack)
+define('LEGAL_NINEA',           'En cours d\'attribution'); // Numéro NINEA
+define('LEGAL_RCCM',            'En cours d\'attribution'); // Numéro au Registre du commerce (RCCM)
+define('LEGAL_RESPONSABLE',     'Mouhamadou Mahi Sy'); // Prénom et nom du responsable de la publication
 define('LEGAL_HEBERGEUR',       ''); // Nom, adresse et site web de l'hébergeur
 define('LEGAL_RECEPISSE_CDP',   ''); // Numéro de récépissé de la déclaration à la CDP, une fois obtenu
 
