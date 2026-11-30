@@ -223,6 +223,7 @@ function envoyerEmailIdentifiantsRestaurant(
 
     $nom_safe = htmlspecialchars($nom_resto);
     $url_connexion = BASE_URL . 'connexion.php';
+    $jours_essai = DUREE_ESSAI_JOURS; // fonctions.php
 
     $html = <<<HTML
 <!DOCTYPE html>
@@ -249,7 +250,7 @@ function envoyerEmailIdentifiantsRestaurant(
             <a href="{$url_connexion}" style="display:inline-block;background:#c0392b;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;">Me connecter</a>
         </p>
 
-        <p style="color:#555;font-size:14px;">Vous avez 45 jours d'essai gratuit à partir de l'ajout de votre premier plat. Pensez à changer votre mot de passe après votre première connexion.</p>
+        <p style="color:#555;font-size:14px;">Vous avez {$jours_essai} jours d'essai gratuit à partir de votre première connexion. Pensez à changer votre mot de passe dès cette première connexion.</p>
         <p style="color:#555;margin-bottom:0;">L'équipe <strong>Saveur Kaolack</strong></p>
     </div>
 

@@ -15,7 +15,7 @@ require_once 'includes/fonctions.php';
 
 $pageTitle       = "Conditions d'utilisation";
 $pageDescription = "Conditions d'utilisation de Saveur Kaolack : commande, paiement, livraison, annulation et restaurants partenaires.";
-$dateMaj         = '28 novembre 2026';
+$dateMaj         = '30 novembre 2026';
 $telLien         = e(formatTelLien(SITE_TEL));
 $tel             = e(SITE_TEL);
 $email           = e(SITE_EMAIL);
@@ -105,7 +105,7 @@ require_once 'includes/header.php';
         <h2>11. Restaurants partenaires</h2>
         <ul>
             <li>Un restaurant rejoint Saveur Kaolack grâce au formulaire <a href="<?php echo BASE_URL; ?>partenaire.php">Devenir partenaire</a>. Sa demande est étudiée par Saveur Kaolack, qui peut la refuser.</li>
-            <li>Le restaurant bénéficie d'un essai gratuit de <?php echo DUREE_ESSAI_JOURS; ?> jours à partir de l'ajout de son premier plat. Ensuite, un abonnement est nécessaire pour continuer à recevoir des commandes ; son prix et ses conditions sont communiqués directement par Saveur Kaolack.</li>
+            <li>Le restaurant bénéficie d'un essai gratuit de <?php echo DUREE_ESSAI_JOURS; ?> jours à partir de sa première connexion à son espace restaurant. Ensuite, un abonnement est nécessaire pour continuer à recevoir des commandes ; son prix et ses conditions sont communiqués directement par Saveur Kaolack.</li>
             <li>Le restaurant est seul responsable de ses plats (qualité, hygiène, allergènes), de ses prix et horaires, de la préparation et de la livraison des commandes, et du respect des lois qui s'appliquent à son activité.</li>
             <li>Le restaurant utilise les informations des clients uniquement pour préparer et livrer leurs commandes.</li>
             <li>Saveur Kaolack peut suspendre un restaurant qui ne respecte pas ces conditions ou qui fait l'objet de plaintes répétées.</li>

@@ -68,7 +68,8 @@ try {
                 if (empty($erreur) && !empty($nom) && $prix > 0) {
                     $stmt = $pdo->prepare("INSERT INTO plats (nom, description, prix, categorie, photo, restaurant_id, disponible) VALUES (?, ?, ?, ?, ?, ?, ?)");
                     $stmt->execute([$nom, $description, $prix, $categorie, $photo, $restaurant_id, $disponible]);
-                    // Démarre l'essai gratuit de 45 jours au tout premier plat ajouté (ne touche rien si déjà démarré)
+                    // Sécurité : l'essai démarre normalement à la première connexion ; si ce n'est pas
+                    // encore fait, il démarre ici (ne touche rien si déjà démarré)
                     $pdo->prepare("UPDATE restaurants SET essai_debut = COALESCE(essai_debut, CURDATE()) WHERE id = ?")->execute([$restaurant_id]);
                     $message = "Plat ajouté avec succès !";
                 } elseif (empty($erreur)) {

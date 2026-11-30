@@ -100,6 +100,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                     session_regenerate_id(true);
 
+                    // Première connexion d'un restaurant : son essai gratuit démarre aujourd'hui
+                    if ($user['role'] === 'restaurant') {
+                        demarrerEssaiRestaurant($pdo, (int) $user['id']);
+                    }
+
                     if (!empty($_SESSION['redirect_after_login'])) {
                         $redirect = $_SESSION['redirect_after_login'];
                         unset($_SESSION['redirect_after_login']);

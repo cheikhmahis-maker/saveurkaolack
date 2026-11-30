@@ -436,12 +436,30 @@ function formatTelLien(string $telephone): string {
  * =====================================================
  * ESSAI GRATUIT & ABONNEMENT RESTAURANT
  * =====================================================
- * Un restaurant a 45 jours gratuits à partir du jour où il ajoute
- * son premier plat. Passé ce délai, il faut un abonnement actif
- * (activé manuellement par l'admin) pour continuer à opérer.
+ * Un restaurant a 45 jours gratuits à partir du jour de sa première
+ * connexion à son espace restaurant (démarrerEssaiRestaurant, appelé à la
+ * connexion). Passé ce délai, il faut un abonnement actif (activé
+ * manuellement par l'admin) pour continuer à opérer.
+ * Attention : se connecter au compte d'un restaurant pour le tester fait
+ * démarrer son essai ce jour-là.
  */
 
 const DUREE_ESSAI_JOURS = 45;
+
+/**
+ * Démarre l'essai gratuit du restaurant de ce compte s'il n'a pas encore démarré
+ * (une date déjà fixée n'est jamais modifiée). Non bloquant : une erreur ici ne
+ * doit jamais empêcher le restaurant de se connecter.
+ */
+function demarrerEssaiRestaurant(PDO $pdo, int $utilisateurId): void {
+    try {
+        assurerSchemaEssai($pdo);
+        $pdo->prepare("UPDATE restaurants SET essai_debut = CURDATE() WHERE utilisateur_id = ? AND essai_debut IS NULL")
+            ->execute([$utilisateurId]);
+    } catch (PDOException $e) {
+        error_log('Démarrage essai restaurant : ' . $e->getMessage());
+    }
+}
 
 /** Crée les colonnes essai_debut / abonnement_jusquau si elles n'existent pas encore (déploiement). */
 function assurerSchemaEssai(PDO $pdo): void {
