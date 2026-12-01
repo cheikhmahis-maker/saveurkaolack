@@ -421,6 +421,15 @@ function telephoneValide(string $telephone): bool {
 }
 
 /**
+ * Lien WhatsApp « cliquer pour discuter » (gratuit) vers le numéro du site (SITE_WHATSAPP),
+ * avec un début de message déjà écrit.
+ */
+function lienWhatsApp(): string {
+    return 'https://wa.me/' . preg_replace('/\D/', '', formatTelLien(SITE_WHATSAPP))
+         . '?text=' . rawurlencode("Bonjour Saveur Kaolack, j'ai une question : ");
+}
+
+/**
  * Normalise un numéro pour un lien tel:, en ajoutant l'indicatif +221
  * s'il est absent (numéro enregistré sans indicatif).
  */

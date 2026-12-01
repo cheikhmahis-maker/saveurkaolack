@@ -91,6 +91,7 @@ define('SITE_NOM',     'Saveur Kaolack');
 define('SITE_SLOGAN',  'La cuisine kaolackoise authentique à domicile');
 define('SITE_EMAIL',   'saveurkaolack1@gmail.com');
 define('SITE_TEL',     '+221 78 521 65 68');
+define('SITE_WHATSAPP', SITE_TEL); // Numéro du bouton WhatsApp (à changer si WhatsApp est sur un autre numéro)
 define('SITE_ADRESSE', 'Kaolack, Sénégal');
 
 // ─── Assistant virtuel (chat) ─────────────────────────────────────────────────

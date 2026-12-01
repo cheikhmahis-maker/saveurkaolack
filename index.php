@@ -129,6 +129,7 @@ require_once 'includes/header.php';
                     </div>
                     Sans compte
                 </div>
+                <?php if (CHATBOT_ACTIF): ?>
                 <div class="flex items-center gap-2">
                     <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(142_38%_32%)]/10 text-[hsl(142_38%_32%)]">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -137,6 +138,17 @@ require_once 'includes/header.php';
                     </div>
                     Assistant IA
                 </div>
+                <?php else: ?>
+                <!-- Chat caché (config.php) : on met en avant l'aide par WhatsApp à la place -->
+                <a href="<?php echo e(lienWhatsApp()); ?>" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-[hsl(20_30%_14%)] transition-colors">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(142_38%_32%)]/10 text-[hsl(142_38%_32%)]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                    </div>
+                    Aide sur WhatsApp
+                </a>
+                <?php endif; ?>
             </div>
         </div>
 

@@ -15,7 +15,7 @@ require_once 'includes/fonctions.php';
 
 $pageTitle       = 'Politique de confidentialité';
 $pageDescription = 'Comment Saveur Kaolack utilise et protège vos données personnelles, et comment exercer vos droits.';
-$dateMaj         = '28 novembre 2026';
+$dateMaj         = '30 novembre 2026';
 $telLien         = e(formatTelLien(SITE_TEL));
 $tel             = e(SITE_TEL);
 $email           = e(SITE_EMAIL);
@@ -79,6 +79,7 @@ require_once 'includes/header.php';
             </li>
         </ul>
         <p>Certains de ces prestataires sont situés hors du Sénégal : vos données peuvent donc être traitées à l'étranger.</p>
+        <p>Si vous nous écrivez avec le bouton WhatsApp, la conversation se passe dans l'application WhatsApp et suit ses propres règles de confidentialité.</p>
 
         <h2>5. Combien de temps nous les gardons</h2>
         <ul>
