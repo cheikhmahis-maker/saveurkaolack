@@ -1,6 +1,12 @@
 # Redirection HTTPS (production uniquement)
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Une seule adresse pour le site : www.saveurkaolack.com renvoie vers saveurkaolack.com
+    # (sinon un client connecté sur l'une serait déconnecté en passant sur l'autre)
+    RewriteCond %{HTTP_HOST} ^www\.saveurkaolack\.com$ [NC]
+    RewriteRule ^ https://saveurkaolack.com%{REQUEST_URI} [L,R=301]
+
     RewriteCond %{HTTPS} off
     # Si l'hébergeur passe par un proxy, la requête peut arriver en HTTP alors que le
     # visiteur est déjà en HTTPS : sans cette ligne, le site redirigerait en boucle.

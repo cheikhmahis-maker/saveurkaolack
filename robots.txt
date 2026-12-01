@@ -12,5 +12,4 @@ Disallow: /profil_client.php
 Disallow: /commandes.php
 Disallow: /suivi.php
 
-# ⚠️ Remplacer par le vrai nom de domaine une fois l'hébergeur choisi
-Sitemap: https://À_DEFINIR/sitemap.php
+Sitemap: https://saveurkaolack.com/sitemap.php
