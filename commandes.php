@@ -11,15 +11,18 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once 'includes/config.php';
 require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
+require_once 'includes/notifications.php';
 
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
     header('Location: connexion.php');
     exit();
 }
 
+$commandes = []; // initialisé ici : en cas d'erreur BDD, la page affiche le message au lieu de planter
+
 try {
     $pdo = getDB();
-    
+
     $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE utilisateur_id = ? LIMIT 1");
     $stmt->execute([$_SESSION['id']]);
     $restaurant = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -40,23 +43,49 @@ try {
         $commande_id = intval($_POST['commande_id']);
         $statuts_valides = ['en_attente', 'en_preparation', 'en_route', 'livree', 'annulee'];
         $nouveau_statut = in_array($_POST['nouveau_statut'], $statuts_valides) ? $_POST['nouveau_statut'] : 'en_attente';
-        
+
         // Si annulation, sauvegarder la raison si fournie
         $raison_annulation = isset($_POST['raison_annulation']) ? trim($_POST['raison_annulation']) : null;
-        
-        if ($nouveau_statut === 'annulee' && $raison_annulation) {
-            $stmt = $pdo->prepare("UPDATE commandes SET statut = ?, raison_annulation = ? WHERE id = ? AND restaurant_id = ?");
-            $stmt->execute([$nouveau_statut, $raison_annulation, $commande_id, $restaurant['id']]);
+
+        // Statut actuel (vérifie aussi que la commande appartient bien à ce restaurant)
+        $stmt = $pdo->prepare("SELECT statut FROM commandes WHERE id = ? AND restaurant_id = ?");
+        $stmt->execute([$commande_id, $restaurant['id']]);
+        $statut_actuel = $stmt->fetchColumn();
+
+        if ($statut_actuel === false) {
+            $erreur = "Commande introuvable.";
+        } elseif (in_array($statut_actuel, ['livree', 'annulee'], true)) {
+            // Ex. : le client a annulé pendant que le restaurant avait la page ouverte.
+            // Sans ce garde-fou, la commande repartirait et le client serait prévenu à tort.
+            $erreur = "Cette commande est déjà " . ($statut_actuel === 'livree' ? 'livrée' : 'annulée') . " : son statut ne peut plus changer.";
         } else {
-            $stmt = $pdo->prepare("UPDATE commandes SET statut = ? WHERE id = ? AND restaurant_id = ?");
-            $stmt->execute([$nouveau_statut, $commande_id, $restaurant['id']]);
+            if ($nouveau_statut === 'annulee' && $raison_annulation) {
+                $stmt = $pdo->prepare("UPDATE commandes SET statut = ?, raison_annulation = ? WHERE id = ? AND restaurant_id = ?");
+                $stmt->execute([$nouveau_statut, $raison_annulation, $commande_id, $restaurant['id']]);
+            } else {
+                $stmt = $pdo->prepare("UPDATE commandes SET statut = ? WHERE id = ? AND restaurant_id = ?");
+                $stmt->execute([$nouveau_statut, $commande_id, $restaurant['id']]);
+            }
+
+            // Prévenir le client (email automatique + message WhatsApp prêt pour le restaurant),
+            // seulement si le statut a vraiment changé
+            if ($nouveau_statut !== $statut_actuel) {
+                $notif = notifierClientStatut($pdo, $commande_id, $nouveau_statut, $restaurant['nom']);
+                if ($notif) {
+                    $_SESSION['notif_client'] = $notif;
+                }
+            }
+
+            // Rediriger pour eviter le re-envoi du formulaire et afficher le nouveau statut
+            header('Location: commandes.php');
+            exit();
         }
-        
-        // Rediriger pour eviter le re-envoi du formulaire et afficher le nouveau statut
-        header('Location: commandes.php');
-        exit();
         }
     }
+
+    // Résultat du dernier changement de statut, à afficher une seule fois
+    $notif_client = $_SESSION['notif_client'] ?? null;
+    unset($_SESSION['notif_client']);
     
     // Récupérer toutes les commandes avec infos client
     $stmt = $pdo->prepare("
@@ -118,6 +147,29 @@ require_once 'includes/header.php';
     <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700"><?php echo $erreur; ?></div>
     <?php endif; ?>
 
+    <?php if (!empty($notif_client)): ?>
+    <!-- Client prévenu du changement de statut : email automatique + WhatsApp en un clic -->
+    <div class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <p class="font-semibold">✅ Commande <?php echo e($notif_client['numero']); ?> : « <?php echo e($notif_client['etape']); ?> » enregistré.</p>
+        <p class="mt-1">
+            <?php if ($notif_client['email_envoye']): ?>
+                📧 Le client a été prévenu par email.
+            <?php elseif ($notif_client['a_un_email']): ?>
+                ⚠️ L'email au client n'a pas pu partir : prévenez-le sur WhatsApp.
+            <?php else: ?>
+                ℹ️ Ce client n'a pas d'email : prévenez-le sur WhatsApp.
+            <?php endif; ?>
+        </p>
+        <?php if (!empty($notif_client['whatsapp'])): ?>
+        <a href="<?php echo e($notif_client['whatsapp']); ?>" target="_blank" rel="noopener"
+           class="mt-2 inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 font-semibold text-white hover:opacity-90 transition-opacity">
+            📲 Prévenir le client sur WhatsApp
+        </a>
+        <p class="mt-1 text-xs text-green-700">Le message est déjà écrit : il ne reste qu'à appuyer sur « Envoyer » dans WhatsApp.</p>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+
     <?php require_once 'includes/push_widget.php'; ?>
 
     <button id="notif-nouvelle-commande" type="button" hidden
@@ -147,6 +199,7 @@ require_once 'includes/header.php';
                     <?php 
                     switch($cmd['statut']) {
                         case 'en_attente': echo '⏳ En attente'; break;
+                        case 'confirmee': echo '💳 Payée (Wave)'; break;
                         case 'en_preparation': echo '👨‍🍳 En préparation'; break;
                         case 'en_route': echo '🛵 En livraison'; break;
                         case 'livree': echo '✅ Livrée'; break;
@@ -205,7 +258,8 @@ require_once 'includes/header.php';
                             // Statut formaté
                             $statut_labels = [
                                 'en_attente' => 'En attente de confirmation',
-                                'preparation' => 'En préparation',
+                                'confirmee' => 'Payée par Wave, en attente de préparation',
+                                'en_preparation' => 'En préparation',
                                 'en_route' => 'En cours de livraison',
                                 'livree' => 'Livrée',
                                 'annulee' => 'Annulée'

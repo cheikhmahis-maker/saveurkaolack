@@ -213,6 +213,9 @@ if (isset($_GET['timeout'])) {
 if (isset($_GET['deconnexion'])) {
     $succes = 'Vous avez été déconnecté avec succès.';
 }
+if (isset($_GET['compte_supprime'])) {
+    $succes = 'Votre compte a bien été supprimé. Merci d\'avoir utilisé Saveur Kaolack.';
+}
 if (isset($_GET['message']) && $_GET['message'] === 'connectez_vous_pour_commander') {
     $succes = '🛒 Connectez-vous pour finaliser votre commande et suivre vos achats dans votre profil !';
 }

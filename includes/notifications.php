@@ -320,6 +320,171 @@ function creerCompteRestaurant(PDO $pdo, array $restaurant): array {
 }
 
 /**
+ * =====================================================
+ * PRÉVENIR LE CLIENT QUAND SA COMMANDE AVANCE
+ * =====================================================
+ * À chaque changement de statut fait par le restaurant (acceptée, en route, livrée,
+ * refusée), le client reçoit un email automatique, et le restaurant se voit proposer un
+ * message WhatsApp déjà écrit qu'il envoie en un clic depuis son propre WhatsApp.
+ * (L'envoi WhatsApp entièrement automatique est payant et demande un compte Meta validé.)
+ */
+
+/**
+ * Prépare les messages d'une étape, sans rien envoyer.
+ *
+ * @param array  $commande      Ligne commandes (numero_tracking, client_info, raison_annulation, mode_paiement)
+ *                              avec, si le client a un compte, 'email_compte'
+ * @param string $statut        Nouveau statut (en_preparation, en_route, livree, annulee)
+ * @param string $restaurantNom Nom du restaurant
+ * @return array|null ['etape', 'email', 'sujet', 'html', 'texte', 'whatsapp'] ; null si ce statut
+ *                    ne prévient pas le client
+ */
+function preparerNotificationStatut(array $commande, string $statut, string $restaurantNom): ?array {
+    $numero = (string) ($commande['numero_tracking'] ?? '');
+    $resto  = trim($restaurantNom) !== '' ? trim($restaurantNom) : 'Le restaurant';
+    $info   = json_decode($commande['client_info'] ?? '{}', true) ?: [];
+
+    switch ($statut) {
+        case 'en_preparation':
+            $etape  = 'acceptée';
+            $sujet  = "✅ Votre commande $numero est acceptée";
+            $phrase = "Bonne nouvelle ! $resto a accepté votre commande $numero. Elle est en préparation.";
+            $bouton = 'Suivre ma commande';
+            break;
+        case 'en_route':
+            $etape  = 'en route';
+            $sujet  = "🛵 Votre commande $numero est en route";
+            $phrase = "Votre commande $numero de $resto est en route. Gardez votre téléphone près de vous : le livreur peut vous appeler.";
+            $bouton = 'Suivre ma commande';
+            break;
+        case 'livree':
+            $etape  = 'livrée';
+            $sujet  = "🎉 Votre commande $numero est livrée";
+            $phrase = "Votre commande $numero de $resto a été livrée. Bon appétit ! Vous pouvez donner votre avis sur le restaurant depuis la page de suivi.";
+            $bouton = 'Donner mon avis';
+            break;
+        case 'annulee':
+            $etape  = 'annulée';
+            $sujet  = "❌ Votre commande $numero a été annulée";
+            $phrase = "Nous sommes désolés : $resto n'a pas pu honorer votre commande $numero.";
+            $raison = trim((string) ($commande['raison_annulation'] ?? ''));
+            if ($raison !== '') {
+                $phrase .= " Raison : $raison.";
+            }
+            if (($commande['mode_paiement'] ?? '') === 'wave') {
+                $phrase .= " Vous avez payé par Wave : appelez-nous au " . SITE_TEL . " pour être remboursé.";
+            }
+            $bouton = 'Voir ma commande';
+            break;
+        default:
+            return null; // en_attente, confirmee… : rien à annoncer au client
+    }
+
+    $prenom     = trim((string) ($info['prenom'] ?? ''));
+    $salutation = $prenom !== '' ? "Bonjour $prenom," : 'Bonjour,';
+    $lienSuivi  = BASE_URL . 'suivi.php?token=' . urlencode($numero);
+
+    // Email : celui donné à la commande, sinon celui du compte client
+    $email = '';
+    foreach ([$info['email'] ?? '', $commande['email_compte'] ?? ''] as $candidat) {
+        if (filter_var($candidat, FILTER_VALIDATE_EMAIL)) {
+            $email = $candidat;
+            break;
+        }
+    }
+
+    // Message WhatsApp (envoyé par le restaurant depuis son téléphone) et version texte de l'email
+    $texte = "$salutation\n$phrase\n\nSuivre la commande : $lienSuivi\n\n$resto — Saveur Kaolack";
+    $telephone = trim((string) ($info['telephone'] ?? ''));
+    $whatsapp  = telephoneValide($telephone) ? lienWhatsAppVers($telephone, $texte) : null;
+
+    $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $html = '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0;padding:0;background:#f9f5f0;">
+<div style="max-width:600px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e8d5c4;">
+    <div style="background:#c0392b;padding:20px 24px;">
+        <h2 style="margin:0;color:#fff;font-size:20px;">' . $h($sujet) . '</h2>
+        <p style="margin:4px 0 0;color:#fff;opacity:.85;font-size:14px;">' . $h($resto) . ' — Saveur Kaolack</p>
+    </div>
+    <div style="padding:24px;">
+        <p style="font-size:16px;margin-top:0;">' . $h($salutation) . '</p>
+        <p>' . $h($phrase) . '</p>
+        <p style="text-align:center;margin:28px 0;">
+            <a href="' . $h($lienSuivi) . '" style="background:#c0392b;color:#fff;padding:12px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">' . $h($bouton) . '</a>
+        </p>
+        <p style="color:#888;font-size:13px;margin-bottom:0;">Une question ? Appelez-nous au ' . $h(SITE_TEL) . ' ou écrivez-nous sur WhatsApp.</p>
+    </div>
+    <div style="padding:12px 24px;background:#f9f5f0;border-top:1px solid #f0e8df;text-align:center;font-size:12px;color:#aaa;">
+        Saveur Kaolack — Notification automatique
+    </div>
+</div>
+</body>
+</html>';
+
+    return [
+        'etape'    => $etape,
+        'email'    => $email,
+        'sujet'    => $sujet,
+        'html'     => $html,
+        'texte'    => $texte,
+        'whatsapp' => $whatsapp,
+    ];
+}
+
+/**
+ * Prévient le client après un changement de statut : envoie l'email automatique (si le
+ * client a un email) et renvoie de quoi afficher au restaurant le bouton WhatsApp.
+ * Ne bloque jamais : une erreur d'envoi est seulement notée dans les logs.
+ *
+ * @return array|null ['numero', 'etape', 'a_un_email', 'email_envoye', 'whatsapp'] ; null si rien à annoncer
+ */
+function notifierClientStatut(PDO $pdo, int $commandeId, string $statut, string $restaurantNom): ?array {
+    $stmt = $pdo->prepare("
+        SELECT c.numero_tracking, c.client_info, c.raison_annulation, c.mode_paiement, u.email AS email_compte
+        FROM commandes c
+        LEFT JOIN utilisateurs u ON u.id = c.client_id
+        WHERE c.id = ?
+        LIMIT 1
+    ");
+    $stmt->execute([$commandeId]);
+    $commande = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$commande) {
+        return null;
+    }
+
+    $notif = preparerNotificationStatut($commande, $statut, $restaurantNom);
+    if (!$notif) {
+        return null;
+    }
+
+    $emailEnvoye = false;
+    if ($notif['email'] !== '') {
+        try {
+            $mail = creerMailer(); // réglages d'envoi communs (fonctions.php)
+            if ($mail) {
+                $mail->addAddress($notif['email']);
+                $mail->Subject = $notif['sujet'];
+                $mail->Body    = $notif['html'];
+                $mail->AltBody = $notif['texte'];
+                $emailEnvoye   = $mail->send();
+            }
+        } catch (Exception $e) {
+            error_log("Email statut commande {$commande['numero_tracking']} : " . $e->getMessage());
+        }
+    }
+
+    return [
+        'numero'       => $commande['numero_tracking'],
+        'etape'        => $notif['etape'],
+        'a_un_email'   => $notif['email'] !== '',
+        'email_envoye' => $emailEnvoye,
+        'whatsapp'     => $notif['whatsapp'],
+    ];
+}
+
+/**
  * Ajoute la colonne fcm_token à la table restaurants si absente
  * (jeton d'appareil pour les notifications push navigateur/mobile)
  */

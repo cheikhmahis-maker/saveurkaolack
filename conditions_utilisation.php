@@ -15,7 +15,7 @@ require_once 'includes/fonctions.php';
 
 $pageTitle       = "Conditions d'utilisation";
 $pageDescription = "Conditions d'utilisation de Saveur Kaolack : commande, paiement, livraison, annulation et restaurants partenaires.";
-$dateMaj         = '30 novembre 2026';
+$dateMaj         = '1er décembre 2026';
 $telLien         = e(formatTelLien(SITE_TEL));
 $tel             = e(SITE_TEL);
 $email           = e(SITE_EMAIL);
@@ -53,6 +53,7 @@ require_once 'includes/header.php';
             <li>Donnez un prénom, un numéro de téléphone joignable et une adresse de livraison exacts : le restaurant peut vous appeler pour confirmer.</li>
             <li>Après votre commande, vous recevez un numéro de suivi (qui commence par « SK- ») pour suivre son état sur la page <a href="<?php echo BASE_URL; ?>suivi.php">Suivre ma commande</a>.</li>
             <li>Le restaurant peut refuser ou annuler une commande (plat épuisé, adresse trop éloignée…). L'état de la commande est alors mis à jour sur la page de suivi.</li>
+            <li>À chaque étape (commande acceptée, en route, livrée ou annulée), vous êtes prévenu par email si vous en avez donné un, et le restaurant peut aussi vous écrire sur WhatsApp.</li>
             <li>Certains restaurants demandent un montant minimum de commande, indiqué au moment de commander.</li>
         </ul>
 
@@ -84,7 +85,7 @@ require_once 'includes/header.php';
 
         <h2>8. Votre compte</h2>
         <ul>
-            <li>La création d'un compte client est gratuite.</li>
+            <li>La création d'un compte client est gratuite. Vous pouvez modifier vos informations ou supprimer votre compte à tout moment depuis votre profil.</li>
             <li>Vous êtes responsable de la confidentialité de votre mot de passe et de l'exactitude des informations que vous donnez.</li>
             <li>Saveur Kaolack peut suspendre un compte en cas d'abus : fausses commandes, fraude, propos insultants.</li>
         </ul>

@@ -425,8 +425,22 @@ function telephoneValide(string $telephone): bool {
  * avec un début de message déjà écrit.
  */
 function lienWhatsApp(): string {
-    return 'https://wa.me/' . preg_replace('/\D/', '', formatTelLien(SITE_WHATSAPP))
-         . '?text=' . rawurlencode("Bonjour Saveur Kaolack, j'ai une question : ");
+    return lienWhatsAppVers(SITE_WHATSAPP, "Bonjour Saveur Kaolack, j'ai une question : ");
+}
+
+/**
+ * Lien WhatsApp vers n'importe quel numéro (client, restaurant…), avec un message déjà écrit.
+ * Accepte les numéros saisis avec ou sans indicatif : « 77 123 45 67 », « +221 77… », « 00221 77… ».
+ */
+function lienWhatsAppVers(string $telephone, string $message = ''): string {
+    $chiffres = preg_replace('/\D/', '', $telephone);
+    if (str_starts_with($chiffres, '00')) {
+        $chiffres = substr($chiffres, 2); // 00221… → 221…
+    }
+    if (!str_starts_with($chiffres, '221')) {
+        $chiffres = '221' . ltrim($chiffres, '0'); // numéro local sénégalais
+    }
+    return 'https://wa.me/' . $chiffres . ($message !== '' ? '?text=' . rawurlencode($message) : '');
 }
 
 /**
@@ -454,6 +468,38 @@ function formatTelLien(string $telephone): string {
  */
 
 const DUREE_ESSAI_JOURS = 45;
+
+/**
+ * Supprime le compte d'un client (droit à l'effacement, loi n° 2008-12) :
+ * - ses commandes sont gardées pour la comptabilité des restaurants, mais sans ses
+ *   coordonnées (nom, téléphone, email, adresse, note) et sans lien avec lui ;
+ * - ses avis restent publiés, mais sans son prénom ;
+ * - son compte, ses demandes de mot de passe et ses tentatives de connexion sont effacés.
+ * À n'appeler que si le client n'a plus de commande en cours (le restaurant a encore
+ * besoin de son adresse et de son téléphone pour livrer).
+ *
+ * @throws PDOException si la suppression échoue (rien n'est alors modifié)
+ */
+function supprimerCompteClient(PDO $pdo, int $clientId, string $email): void {
+    $anonyme = json_encode([
+        'prenom' => 'Client supprimé', 'telephone' => '', 'email' => '',
+        'adresse' => '', 'quartier' => '', 'notes' => '',
+    ], JSON_UNESCAPED_UNICODE);
+
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare("UPDATE commandes SET client_info = ?, client_id = NULL, adresse_livraison = NULL, telephone_livraison = NULL, notes = NULL WHERE client_id = ?")
+            ->execute([$anonyme, $clientId]);
+        $pdo->prepare("UPDATE avis SET utilisateur_id = NULL WHERE utilisateur_id = ?")->execute([$clientId]);
+        $pdo->prepare("DELETE FROM password_resets WHERE email = ?")->execute([$email]);
+        $pdo->prepare("DELETE FROM login_attempts WHERE email = ?")->execute([$email]);
+        $pdo->prepare("DELETE FROM utilisateurs WHERE id = ? AND role = 'client'")->execute([$clientId]);
+        $pdo->commit();
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
 
 /**
  * Démarre l'essai gratuit du restaurant de ce compte s'il n'a pas encore démarré
@@ -930,6 +976,9 @@ function creerMailer(): ?PHPMailer\PHPMailer\PHPMailer {
         ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
         : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
     $mail->Port       = $port;
+    // Sans limite, une connexion bloquée (ex. port fermé par l'hébergeur) ferait attendre
+    // la page jusqu'à 5 minutes : on abandonne l'envoi après 10 secondes.
+    $mail->Timeout    = 10;
     $mail->CharSet    = 'UTF-8';
     $mail->isHTML(true);
     // L'expéditeur est le compte d'envoi lui-même : une autre adresse serait remplacée

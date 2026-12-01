@@ -15,7 +15,7 @@ require_once 'includes/fonctions.php';
 
 $pageTitle       = 'Politique de confidentialité';
 $pageDescription = 'Comment Saveur Kaolack utilise et protège vos données personnelles, et comment exercer vos droits.';
-$dateMaj         = '30 novembre 2026';
+$dateMaj         = '1er décembre 2026';
 $telLien         = e(formatTelLien(SITE_TEL));
 $tel             = e(SITE_TEL);
 $email           = e(SITE_EMAIL);
@@ -84,7 +84,7 @@ require_once 'includes/header.php';
         <h2>5. Combien de temps nous les gardons</h2>
         <ul>
             <li><strong>Commandes :</strong> le temps nécessaire au suivi, au service client et à nos obligations légales.</li>
-            <li><strong>Compte :</strong> tant que votre compte existe. Vous pouvez demander sa suppression à tout moment.</li>
+            <li><strong>Compte :</strong> tant que votre compte existe. Vous pouvez le supprimer vous-même à tout moment depuis votre profil. Vos commandes passées sont alors gardées pour la comptabilité des restaurants, mais sans votre nom, votre téléphone ni votre adresse, et vos avis restent publiés sans votre prénom.</li>
             <li><strong>Conversation avec le chat :</strong> seulement pendant votre visite. Elle n'est pas enregistrée dans notre base de données.</li>
             <li><strong>Adresse IP des tentatives de connexion :</strong> effacée au bout de 15 minutes.</li>
         </ul>
@@ -102,7 +102,7 @@ require_once 'includes/header.php';
         <ul>
             <li>Vous pouvez demander à consulter vos données, à les corriger, à vous opposer à leur utilisation ou à les faire supprimer.</li>
             <li>Pour cela, écrivez à <a href="mailto:<?php echo $email; ?>"><?php echo $email; ?></a> ou appelez le <a href="tel:<?php echo $telLien; ?>"><?php echo $tel; ?></a>.</li>
-            <li>Vous pouvez aussi changer vous-même votre email et votre mot de passe depuis votre profil.</li>
+            <li>Depuis votre profil, vous pouvez aussi modifier vous-même vos informations (nom, téléphone, adresse, email, mot de passe) et supprimer votre compte.</li>
             <li>Si vous estimez que vos droits ne sont pas respectés, vous pouvez vous adresser à la CDP (Commission de Protection des Données Personnelles) : <a href="https://www.cdp.sn" target="_blank" rel="noopener">www.cdp.sn</a>.</li>
         </ul>
 

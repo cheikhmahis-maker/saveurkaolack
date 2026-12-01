@@ -65,6 +65,13 @@ h1, h2, h3, h4 {
     text-wrap: balance;
 }
 
+/* Un élément marqué « hidden » reste caché même s'il porte une classe d'affichage (flex…).
+   Sans ça, le bouton « Nouvelle commande reçue » de la page Mes commandes était toujours
+   visible, même sans nouvelle commande. */
+[hidden] {
+    display: none !important;
+}
+
 /* Pages légales (mentions, conditions, confidentialité) */
 .texte-legal h2 {
     font-size: 1.25rem;

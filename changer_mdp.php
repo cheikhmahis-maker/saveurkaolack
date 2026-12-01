@@ -164,8 +164,8 @@ require_once 'includes/header.php';
 
             <div>
                 <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">Nouveau mot de passe</label>
-                <input type="password" name="nouveau_mdp" minlength="6" class="w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 focus:border-[hsl(14_72%_46%)] focus:outline-none">
-                <p class="text-xs text-gray-500 mt-1">Laissez vide pour garder le même mot de passe. Minimum 6 caractères sinon.</p>
+                <input type="password" name="nouveau_mdp" minlength="8" class="w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 focus:border-[hsl(14_72%_46%)] focus:outline-none">
+                <p class="text-xs text-gray-500 mt-1">Laissez vide pour garder le même mot de passe. Minimum 8 caractères sinon.</p>
             </div>
 
             <div>
