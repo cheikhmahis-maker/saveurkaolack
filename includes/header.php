@@ -26,6 +26,12 @@ $isDashboardPage = (
     ($currentPage == 'commandes' && !empty($_SESSION['role']) && $_SESSION['role'] !== 'client')
 );
 
+// Statistiques de visite : pages publiques uniquement (sans cookie, voir statistiques.php)
+if (!$isDashboardPage && isset($pdo) && $pdo instanceof PDO) {
+    require_once __DIR__ . '/statistiques.php';
+    enregistrerVisite($pdo);
+}
+
 // Navigation publique (pour visiteurs et clients)
 $links = [
     ['to' => 'restaurants', 'label' => 'Restaurants'],

@@ -50,6 +50,7 @@ require_once 'includes/header.php';
             <li><strong>Si vous laissez un avis :</strong> votre note et votre commentaire, publiés avec votre prénom.</li>
             <li><strong>Si vous utilisez le chat :</strong> les messages que vous y écrivez.</li>
             <li><strong>Informations techniques :</strong> votre adresse IP, pour bloquer les tentatives de piratage et limiter les abus.</li>
+            <li><strong>Statistiques de visite, anonymes :</strong> les pages vues, les restaurants consultés, les plats ajoutés au panier, les recherches, le site d'où vous venez (WhatsApp, Facebook, Google…) et le type d'appareil. Sans cookie : votre adresse IP n'est jamais enregistrée, elle sert seulement, le jour même, à calculer un code anonyme qui change chaque jour, pour compter les visiteurs sans savoir qui ils sont.</li>
             <li><strong>Pour les restaurants partenaires :</strong> les informations du restaurant et de son gérant (nom, téléphone, email, adresse, menu, photos) et leurs réglages de notification et de paiement.</li>
         </ul>
 
@@ -60,6 +61,7 @@ require_once 'includes/header.php';
             <li>Gérer votre compte et l'historique de vos commandes.</li>
             <li>Répondre à vos questions (chat, téléphone, email).</li>
             <li>Protéger le site contre la fraude et les abus.</li>
+            <li>Comprendre comment le site est utilisé (statistiques anonymes) pour l'améliorer.</li>
         </ul>
         <p>Nous ne vendons pas vos données et ne les utilisons pas pour de la publicité.</p>
 
@@ -87,6 +89,7 @@ require_once 'includes/header.php';
             <li><strong>Compte :</strong> tant que votre compte existe. Vous pouvez le supprimer vous-même à tout moment depuis votre profil. Vos commandes passées sont alors gardées pour la comptabilité des restaurants, mais sans votre nom, votre téléphone ni votre adresse, et vos avis restent publiés sans votre prénom.</li>
             <li><strong>Conversation avec le chat :</strong> seulement pendant votre visite. Elle n'est pas enregistrée dans notre base de données.</li>
             <li><strong>Adresse IP des tentatives de connexion :</strong> effacée au bout de 15 minutes.</li>
+            <li><strong>Statistiques de visite (anonymes) :</strong> effacées au bout de 13 mois.</li>
         </ul>
 
         <h2>6. Cookies</h2>
@@ -96,7 +99,7 @@ require_once 'includes/header.php';
             <li><strong>« saveur_cart » :</strong> retenir votre panier (24 heures) ;</li>
             <li><strong>« dernier_code_suivi » et « confirmation_tracking » :</strong> retrouver votre dernière commande (7 jours).</li>
         </ul>
-        <p>Aucun cookie de publicité ni de mesure d'audience n'est utilisé.</p>
+        <p>Aucun cookie de publicité ni de mesure d'audience n'est utilisé : nos statistiques de visite fonctionnent sans cookie.</p>
 
         <h2>7. Vos droits</h2>
         <ul>

@@ -80,6 +80,10 @@ if (isset($_GET['add'])) {
                 'quantite' => 1
             ];
         }
+
+        // Statistiques : les plats ajoutés au panier montrent ce qui intéresse les clients
+        require_once 'includes/statistiques.php';
+        enregistrerVisite($pdo, 'panier', ['plat_id' => $platId, 'restaurant_id' => $plat['restaurant_id']]);
     }
     setcookie('saveur_cart', json_encode($_SESSION['cart']), [
         'expires'  => time() + 86400,

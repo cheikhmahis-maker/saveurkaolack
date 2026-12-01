@@ -25,7 +25,9 @@ try {
         // Pas de connexion persistante : sur un hébergement mutualisé (LWS…), elles restent
         // ouvertes et peuvent dépasser la limite de connexions simultanées autorisée.
         PDO::ATTR_PERSISTENT => false,
-        PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES " . DB_CHARSET . " COLLATE utf8mb4_unicode_ci"
+        // Heure du Sénégal (UTC+0, sans heure d'été) pour la base aussi : l'hébergeur (LWS,
+        // en France) a une heure d'avance en hiver, ce qui décalerait l'heure des commandes.
+        PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES " . DB_CHARSET . " COLLATE utf8mb4_unicode_ci, time_zone = '+00:00'"
     ];
     
     $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
