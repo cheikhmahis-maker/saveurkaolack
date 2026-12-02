@@ -288,6 +288,88 @@ HTML;
 }
 
 /**
+ * Prévient un restaurant par email quand l'admin refuse sa demande, le suspend ou le
+ * supprime : sans ce message, il découvrait seul qu'il n'était plus sur le site.
+ *
+ * @param string $type 'refuse' | 'suspendu' | 'supprime'
+ * @return bool true si l'email est parti
+ */
+function envoyerEmailDecisionRestaurant(string $nom_resto, string $email_resto, string $type): bool {
+    if (!filter_var($email_resto, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+
+    $nom   = htmlspecialchars($nom_resto, ENT_QUOTES, 'UTF-8');
+    $tel   = htmlspecialchars(SITE_TEL, ENT_QUOTES, 'UTF-8');
+    $email = htmlspecialchars(SITE_EMAIL, ENT_QUOTES, 'UTF-8');
+
+    switch ($type) {
+        case 'refuse':
+            $sujet  = "Votre demande d'inscription sur Saveur Kaolack";
+            $titre  = "Réponse à votre demande";
+            $corps  = "<p>Nous avons bien étudié la demande d'inscription de <strong>{$nom}</strong> sur Saveur Kaolack.</p>"
+                    . "<p>Malheureusement, elle n'a pas pu être retenue pour le moment.</p>"
+                    . "<p>Pour en connaître la raison ou faire une nouvelle demande, n'hésitez pas à nous contacter.</p>";
+            break;
+        case 'suspendu':
+            $sujet  = "Votre restaurant est suspendu sur Saveur Kaolack";
+            $titre  = "Restaurant suspendu";
+            $corps  = "<p>Votre restaurant <strong>{$nom}</strong> est <strong>temporairement suspendu</strong> sur Saveur Kaolack.</p>"
+                    . "<p>Il n'apparaît plus sur le site et ne reçoit plus de commandes pour le moment. Votre menu et votre historique sont conservés.</p>"
+                    . "<p>Pour en connaître la raison ou le remettre en ligne, contactez-nous.</p>";
+            break;
+        case 'supprime':
+            $sujet  = "Votre restaurant a été retiré de Saveur Kaolack";
+            $titre  = "Restaurant retiré du site";
+            $corps  = "<p>Votre restaurant <strong>{$nom}</strong> a été retiré de Saveur Kaolack, ainsi que votre compte de connexion.</p>"
+                    . "<p>Si vous pensez qu'il s'agit d'une erreur, ou si vous souhaitez revenir sur le site, contactez-nous.</p>";
+            break;
+        default:
+            return false;
+    }
+
+    $html = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0;padding:0;background:#f9f5f0;">
+<div style="max-width:600px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e8d5c4;">
+    <div style="background:#c0392b;padding:20px 24px;">
+        <h2 style="margin:0;color:#fff;font-size:20px;">{$titre}</h2>
+        <p style="margin:4px 0 0;color:#fff;opacity:.85;font-size:14px;">{$nom} — Saveur Kaolack</p>
+    </div>
+    <div style="padding:24px;">
+        <p style="font-size:16px;margin-top:0;">Bonjour,</p>
+        {$corps}
+        <div style="background:#fff8f5;border:1px solid #e8d5c4;border-radius:8px;padding:14px 18px;margin:20px 0;">
+            <p style="margin:0 0 6px;">📞 <strong>{$tel}</strong> (appel ou WhatsApp)</p>
+            <p style="margin:0;">✉️ {$email}</p>
+        </div>
+        <p style="color:#555;margin-bottom:0;">L'équipe <strong>Saveur Kaolack</strong></p>
+    </div>
+    <div style="padding:12px 24px;background:#f9f5f0;border-top:1px solid #f0e8df;text-align:center;font-size:12px;color:#aaa;">
+        Saveur Kaolack — Notification automatique
+    </div>
+</div>
+</body>
+</html>
+HTML;
+
+    try {
+        $mail = creerMailer(); // réglages d'envoi communs (fonctions.php)
+        if ($mail) {
+            $mail->addAddress($email_resto, $nom_resto);
+            $mail->Subject = $sujet;
+            $mail->Body    = $html;
+            return $mail->send();
+        }
+    } catch (Exception $e) {
+        error_log("Email décision restaurant ($type) erreur: " . $e->getMessage());
+    }
+    return false;
+}
+
+/**
  * Crée le compte de connexion d'un restaurant qui n'en a pas encore, le lie au
  * restaurant et lui envoie ses identifiants par email.
  * C'est le seul endroit où un compte restaurant est créé (validation d'une demande

@@ -62,9 +62,24 @@ try {
             break;
             
         case 'suspendre':
+            $stmt = $pdo->prepare("SELECT nom, email, statut FROM restaurants WHERE id = ?");
+            $stmt->execute([$restaurant_id]);
+            $resto = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$resto) {
+                echo json_encode(['success' => false, 'message' => 'Restaurant introuvable']);
+                break;
+            }
             $stmt = $pdo->prepare("UPDATE restaurants SET statut = 'inactif' WHERE id = ?");
             $stmt->execute([$restaurant_id]);
-            echo json_encode(['success' => true, 'message' => 'Restaurant suspendu avec succès']);
+
+            // Prévenir le restaurant (une seule fois : pas s'il était déjà suspendu)
+            $info_email = '';
+            if ($resto['statut'] !== 'inactif') {
+                $info_email = envoyerEmailDecisionRestaurant($resto['nom'], (string) $resto['email'], 'suspendu')
+                    ? ' Le restaurant a été prévenu par email.'
+                    : ' ⚠️ Email non envoyé : prévenez le restaurant vous-même.';
+            }
+            echo json_encode(['success' => true, 'message' => 'Restaurant suspendu avec succès.' . $info_email]);
             break;
 
         case 'prolonger_abonnement':
@@ -89,7 +104,7 @@ try {
             
         case 'supprimer':
             // Noter ce qu'il faudra nettoyer après la suppression (compte, images)
-            $stmt = $pdo->prepare("SELECT utilisateur_id, photo_banniere, logo, photo_resto FROM restaurants WHERE id = ?");
+            $stmt = $pdo->prepare("SELECT nom, email, statut, utilisateur_id, photo_banniere, logo, photo_resto FROM restaurants WHERE id = ?");
             $stmt->execute([$restaurant_id]);
             $resto = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$resto) {
@@ -147,7 +162,21 @@ try {
             supprimerImageSiInutilisee($pdo, LOGOS_PATH, $resto['logo'], 'restaurants', 'logo');
             supprimerImageSiInutilisee($pdo, RESTOS_PATH, $resto['photo_resto'], 'restaurants', 'photo_resto');
 
-            echo json_encode(['success' => true, 'message' => 'Restaurant supprimé définitivement']);
+            // Prévenir le restaurant. Une demande jamais traitée reçoit la réponse « refusée » ;
+            // une demande déjà refusée a déjà été prévenue : rien de plus.
+            $type_email = match ($resto['statut']) {
+                'en_attente' => 'refuse',
+                'refuse'     => null,
+                default      => 'supprime',
+            };
+            $info_email = '';
+            if ($type_email !== null) {
+                $info_email = envoyerEmailDecisionRestaurant($resto['nom'], (string) $resto['email'], $type_email)
+                    ? ' Le restaurant a été prévenu par email.'
+                    : ' ⚠️ Email non envoyé : prévenez le restaurant vous-même.';
+            }
+
+            echo json_encode(['success' => true, 'message' => 'Restaurant supprimé définitivement.' . $info_email]);
             break;
             
         default:

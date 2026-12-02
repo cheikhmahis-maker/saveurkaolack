@@ -143,7 +143,7 @@ function jetonCSRF() {
 function validerRestaurant(restaurantId, action) {
     // Confirmation avant rejet
     if (action === 'rejeter') {
-        if (!confirm('Êtes-vous sûr de vouloir rejeter ce restaurant ?')) {
+        if (!confirm('Êtes-vous sûr de vouloir rejeter ce restaurant ?\n\nLe restaurant sera prévenu par email.')) {
             return;
         }
     }

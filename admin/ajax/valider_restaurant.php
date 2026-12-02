@@ -87,10 +87,18 @@ try {
     // Compter les restaurants restants en attente
     $nb_restos_attente = $pdo->query("SELECT COUNT(*) FROM restaurants WHERE statut = 'en_attente'")->fetchColumn();
     
+    // Demande refusée : prévenir le restaurant, sinon il attend une réponse qui ne vient jamais
+    $info_refus = '';
+    if ($action === 'rejeter') {
+        $info_refus = envoyerEmailDecisionRestaurant($restaurant['nom'], (string) $restaurant['email'], 'refuse')
+            ? " Le restaurant a été prévenu par email."
+            : " ⚠️ Email non envoyé : prévenez le restaurant vous-même.";
+    }
+
     // Message de succès
-    $message = ($action === 'valider') 
+    $message = ($action === 'valider')
         ? "Restaurant '{$restaurant['nom']}' validé avec succès !{$compte_info}"
-        : "Restaurant '{$restaurant['nom']}' rejeté.";
+        : "Restaurant '{$restaurant['nom']}' rejeté.{$info_refus}";
     
     echo json_encode([
         'success' => true,
