@@ -98,6 +98,7 @@ try {
     $adresse      = $client_info['adresse']   ?? '';
     $quartier     = $client_info['quartier']  ?? '';
     $notes        = $client_info['notes']     ?? '';
+    $lien_carte   = lienCarteLivraison(is_array($client_info) ? $client_info : []);
 
     // Récupérer les articles pour l'email et les notifications
     $stmt_details = $pdo->prepare("
@@ -127,11 +128,11 @@ try {
     );
 
     // Notifier le restaurant (email + Telegram) — paiement Wave confirmé
-    $email_resto_ok = envoyerEmailRestaurant($restaurant_row, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email);
+    $email_resto_ok = envoyerEmailRestaurant($restaurant_row, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email, $lien_carte);
     $chat_id = $restaurant_row['telegram_chat_id'] ?? '';
     $telegram_ok = null;
     if (!empty($chat_id)) {
-        $msg = buildMessageTelegram($restaurant_nom, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email);
+        $msg = buildMessageTelegram($restaurant_nom, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email, $lien_carte);
         $telegram_ok = envoyerNotificationTelegram('', $chat_id, $msg);
     }
     $total_fmt = number_format((float) $commande['total'], 0, ',', ' ');

@@ -224,12 +224,22 @@ require_once 'includes/header.php';
                         <!-- Statut géolocalisation -->
                         <div id="geo-status" class="hidden mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium"></div>
 
+                        <!-- Carte : le client vérifie / corrige le point de livraison -->
+                        <div id="carte-livraison-bloc" class="hidden mt-2">
+                            <div id="carte-livraison" class="rounded-xl overflow-hidden border border-[hsl(30_25%_86%)]" style="height:260px;"></div>
+                            <p class="mt-1.5 text-xs text-[hsl(25_15%_42%)]">
+                                👉 Touchez la carte ou faites glisser l'épingle rouge sur votre maison. Le livreur verra ce point exact.
+                            </p>
+                        </div>
+                        <input type="hidden" name="gps_lat" id="gps-lat" value="">
+                        <input type="hidden" name="gps_lng" id="gps-lng" value="">
+
                         <textarea id="adresse"
                                   name="adresse"
                                   required
                                   rows="2"
                                   class="mt-1.5 w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-3 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20 transition-colors"
-                                  placeholder="Quartier, rue, maison, point de repère..."><?php echo htmlspecialchars($clientAdresse); ?></textarea>
+                                  placeholder="Rue, maison et un repère : près de la mosquée, de la boutique, de l'école…"><?php echo htmlspecialchars($clientAdresse); ?></textarea>
                         <?php if (!empty($clientAdresse)): ?>
                         <p class="mt-1 text-xs text-green-600">✓ Récupérée depuis votre profil — modifiable</p>
                         <?php endif; ?>
@@ -408,6 +418,8 @@ require_once 'includes/header.php';
     </div>
 </section>
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // Anti-double-soumission : désactive les deux boutons dès le premier clic
 (function () {
@@ -422,19 +434,33 @@ require_once 'includes/header.php';
     }
 })();
 
+// Point de livraison : position précise + carte où le client vérifie / déplace l'épingle.
+// Le point exact (gps_lat / gps_lng) part avec la commande : le restaurant l'ouvre dans Google Maps.
 (function () {
-    const btn      = document.getElementById('btn-geo');
-    const btnTxt   = document.getElementById('btn-geo-txt');
-    const status   = document.getElementById('geo-status');
-    const adresse  = document.getElementById('adresse');
-    const quartier = document.getElementById('quartier');
+    const btn       = document.getElementById('btn-geo');
+    const btnTxt    = document.getElementById('btn-geo-txt');
+    const status    = document.getElementById('geo-status');
+    const adresse   = document.getElementById('adresse');
+    const blocCarte = document.getElementById('carte-livraison-bloc');
+    const inputLat  = document.getElementById('gps-lat');
+    const inputLng  = document.getElementById('gps-lng');
 
     if (!btn) return;
+
+    const KAOLACK           = [14.1652, -16.0758];
+    const DISTANCE_MAX_KM   = 30;    // au-delà : position d'ordinateur ou de réseau, inutilisable
+    const PRECISION_BONNE_M = 30;    // on s'arrête dès que le GPS atteint cette précision
+    const DUREE_MAX_MS      = 15000; // sinon on garde la meilleure position obtenue pendant 15 s
+    const SPIN = '<svg class="h-4 w-4 animate-spin shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
+
+    let carte = null, epingle = null, cercle = null;
+    let texteAuto = ''; // dernier texte écrit automatiquement dans « adresse »
 
     function setStatus(msg, type) {
         const styles = {
             loading : 'bg-blue-50 text-blue-700 border border-blue-200',
             success : 'bg-green-50 text-green-700 border border-green-200',
+            warning : 'bg-amber-50 text-amber-800 border border-amber-200',
             error   : 'bg-red-50 text-red-700 border border-red-200',
         };
         status.className = 'mt-2 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ' + (styles[type] || '');
@@ -442,60 +468,181 @@ require_once 'includes/header.php';
         status.classList.remove('hidden');
     }
 
+    function distanceKm(lat1, lng1, lat2, lng2) {
+        const rad = Math.PI / 180;
+        const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+        return 2 * 6371 * Math.asin(Math.sqrt(a));
+    }
+
+    function reinitBouton(texte) {
+        btn.disabled = false;
+        btnTxt.textContent = texte || 'Ma position';
+    }
+
+    // Affiche la carte (créée une seule fois). Renvoie false si la carte n'a pas pu se charger.
+    function ouvrirCarte(lat, lng, zoom) {
+        if (typeof L === 'undefined') return false;
+        blocCarte.classList.remove('hidden');
+        if (!carte) {
+            carte = L.map('carte-livraison', { scrollWheelZoom: false });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>'
+            }).addTo(carte);
+            carte.on('click', function (e) {
+                placerEpingle(e.latlng.lat, e.latlng.lng);
+                pointChoisiParClient();
+            });
+        }
+        carte.setView([lat, lng], zoom);
+        setTimeout(function () { carte.invalidateSize(); }, 60);
+        return true;
+    }
+
+    function placerEpingle(lat, lng) {
+        if (carte) {
+            if (!epingle) {
+                const icone = L.divIcon({
+                    html: '<div style="width:24px;height:24px;background:#c0392b;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.4);"></div>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12],
+                    className: '',
+                });
+                epingle = L.marker([lat, lng], { icon: icone, draggable: true }).addTo(carte);
+                epingle.on('dragend', function () {
+                    const p = epingle.getLatLng();
+                    enregistrerPoint(p.lat, p.lng);
+                    pointChoisiParClient();
+                });
+            } else {
+                epingle.setLatLng([lat, lng]);
+            }
+        }
+        enregistrerPoint(lat, lng);
+    }
+
+    function enregistrerPoint(lat, lng) {
+        inputLat.value = lat.toFixed(6);
+        inputLng.value = lng.toFixed(6);
+    }
+
+    function effacerPoint() {
+        inputLat.value = '';
+        inputLng.value = '';
+        if (carte && epingle) { carte.removeLayer(epingle); epingle = null; }
+        if (carte && cercle)  { carte.removeLayer(cercle);  cercle  = null; }
+    }
+
+    // Le client a touché la carte ou déplacé l'épingle : c'est lui qui a raison.
+    function pointChoisiParClient() {
+        if (cercle) { carte.removeLayer(cercle); cercle = null; }
+        setStatus('✓ Point de livraison enregistré. Ajoutez un repère dans l\'adresse pour le livreur.', 'success');
+        const p = epingle.getLatLng();
+        completerAdresse(p.lat, p.lng);
+    }
+
+    // Propose un nom de rue seulement si le client n'a rien écrit lui-même
+    // (les rues de Kaolack sont mal connues de la carte : le texte du client compte plus).
+    function completerAdresse(lat, lng) {
+        const actuel = adresse.value.trim();
+        if (actuel !== '' && actuel !== texteAuto) return;
+        fetch('ajax/geocoder.php?lat=' + lat + '&lng=' + lng)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data || data.erreur || !data.adresse) return;
+                const encore = adresse.value.trim();
+                if (encore !== '' && encore !== texteAuto) return; // le client a écrit entre-temps
+                texteAuto = String(data.adresse).trim();
+                adresse.value = texteAuto;
+            })
+            .catch(function () {});
+    }
+
+    function afficherPosition(pos) {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const precision = Math.round(pos.coords.accuracy);
+        reinitBouton('Refaire la détection');
+
+        if (distanceKm(lat, lng, KAOLACK[0], KAOLACK[1]) > DISTANCE_MAX_KM) {
+            effacerPoint();
+            const ok = ouvrirCarte(KAOLACK[0], KAOLACK[1], 14);
+            setStatus('⚠️ Votre appareil donne une position loin de Kaolack (fréquent sur ordinateur). '
+                + (ok ? 'Touchez la carte à l\'endroit de livraison.' : 'Écrivez votre adresse avec un repère.'), 'warning');
+            return;
+        }
+
+        const ok = ouvrirCarte(lat, lng, precision > 300 ? 15 : 17);
+        placerEpingle(lat, lng);
+        if (ok) {
+            if (cercle) { carte.removeLayer(cercle); cercle = null; }
+            if (precision > PRECISION_BONNE_M) {
+                cercle = L.circle([lat, lng], { radius: precision, color: '#c0392b', weight: 1, fillOpacity: 0.08 }).addTo(carte);
+            }
+        }
+
+        if (precision <= 100) {
+            setStatus('✓ Position trouvée (précision ± ' + precision + ' m). Vérifiez l\'épingle sur la carte.', 'success');
+        } else {
+            setStatus('⚠️ Position approximative (± ' + precision + ' m). '
+                + (ok ? 'Faites glisser l\'épingle sur votre maison pour aider le livreur.' : 'Précisez bien votre adresse avec un repère.'), 'warning');
+        }
+        completerAdresse(lat, lng);
+    }
+
+    function echec(err) {
+        reinitBouton();
+        const msgs = {
+            1: 'Localisation refusée par votre téléphone.',
+            2: 'Position introuvable.',
+            3: 'La position met trop de temps à venir.',
+        };
+        const debut = (err && msgs[err.code]) || 'Position introuvable.';
+        const ok = ouvrirCarte(KAOLACK[0], KAOLACK[1], 14);
+        setStatus('❌ ' + debut + ' ' + (ok ? 'Touchez la carte à l\'endroit de livraison.' : 'Écrivez votre adresse avec un repère.'), 'error');
+    }
+
     btn.addEventListener('click', function () {
         if (!navigator.geolocation) {
-            setStatus('❌ Géolocalisation non supportée par votre navigateur', 'error');
+            echec(null);
             return;
         }
 
         btn.disabled = true;
         btnTxt.textContent = 'Localisation…';
-        setStatus('<svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Détection de votre position…', 'loading');
+        setStatus(SPIN + ' Recherche de votre position… Restez quelques secondes près d\'une fenêtre ou dehors.', 'loading');
 
-        navigator.geolocation.getCurrentPosition(
+        // On écoute le GPS quelques secondes et on garde la position la plus précise :
+        // la toute première est souvent approximative (antenne téléphone, wifi).
+        let meilleure = null, derniereErreur = null, fini = false, suivi = null;
+
+        function terminer() {
+            if (fini) return;
+            fini = true;
+            clearTimeout(minuteur);
+            if (suivi !== null) navigator.geolocation.clearWatch(suivi);
+            if (meilleure) afficherPosition(meilleure);
+            else echec(derniereErreur);
+        }
+
+        const minuteur = setTimeout(terminer, DUREE_MAX_MS);
+
+        suivi = navigator.geolocation.watchPosition(
             function (pos) {
-                const lat = pos.coords.latitude;
-                const lng = pos.coords.longitude;
-
-                fetch('ajax/geocoder.php?lat=' + lat + '&lng=' + lng)
-                    .then(function (r) { return r.json(); })
-                    .then(function (data) {
-                        if (data.erreur) {
-                            setStatus('❌ ' + data.erreur, 'error');
-                            btn.disabled = false;
-                            btnTxt.textContent = 'Ma position';
-                            return;
-                        }
-                        if (data.adresse) adresse.value = data.adresse;
-                        // Le quartier n'est pas rempli automatiquement : les données
-                        // OpenStreetMap pour Kaolack sont imprécises pour les quartiers.
-
-                        adresse.classList.add('border-green-400', 'ring-2', 'ring-green-200');
-                        setTimeout(function () {
-                            adresse.classList.remove('border-green-400', 'ring-2', 'ring-green-200');
-                        }, 2000);
-
-                        setStatus('✓ Adresse détectée — saisissez votre quartier manuellement', 'success');
-                        btn.disabled = false;
-                        btnTxt.textContent = 'Position détectée ✓';
-                    })
-                    .catch(function () {
-                        setStatus('❌ Erreur réseau — saisissez l\'adresse manuellement', 'error');
-                        btn.disabled = false;
-                        btnTxt.textContent = 'Ma position';
-                    });
+                if (!meilleure || pos.coords.accuracy < meilleure.coords.accuracy) meilleure = pos;
+                if (meilleure.coords.accuracy <= PRECISION_BONNE_M) { terminer(); return; }
+                // Loin de Kaolack même en tenant compte de l'imprécision : inutile d'attendre
+                const ecartKm = distanceKm(meilleure.coords.latitude, meilleure.coords.longitude, KAOLACK[0], KAOLACK[1]);
+                if (ecartKm - meilleure.coords.accuracy / 1000 > DISTANCE_MAX_KM) { terminer(); return; }
+                setStatus(SPIN + ' Affinage de la position… (précision actuelle ± ' + Math.round(meilleure.coords.accuracy) + ' m)', 'loading');
             },
             function (err) {
-                const msgs = {
-                    1: 'Permission refusée — autorisez la localisation dans votre navigateur',
-                    2: 'Position indisponible',
-                    3: 'Délai dépassé — réessayez',
-                };
-                setStatus('❌ ' + (msgs[err.code] || 'Erreur de géolocalisation'), 'error');
-                btn.disabled = false;
-                btnTxt.textContent = 'Ma position';
+                derniereErreur = err;
+                // Refus : inutile d'attendre. Autres erreurs : on garde la meilleure position déjà reçue.
+                if (err.code === 1 || meilleure) terminer();
             },
-            { enableHighAccuracy: true, timeout: 10000 }
+            { enableHighAccuracy: true, maximumAge: 0, timeout: DUREE_MAX_MS }
         );
     });
 })();

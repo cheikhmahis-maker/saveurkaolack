@@ -105,6 +105,7 @@ try {
         $cmd['telephone'] = $client_info['telephone'] ?? '';
         $cmd['email'] = $client_info['email'] ?? '';
         $cmd['adresse'] = $client_info['adresse'] ?? '';
+        $cmd['lien_carte'] = lienCarteLivraison(is_array($client_info) ? $client_info : []);
         $cmd['notes'] = $client_info['notes'] ?? '';
         
         // Formater le numéro pour WhatsApp (ajouter +221 si nécessaire)
@@ -332,6 +333,14 @@ require_once 'includes/header.php';
                     <div class="text-sm text-[hsl(20_30%_14%)] bg-[hsl(36_78%_92%)]/50 p-2 rounded-lg">
                         <span class="text-[hsl(14_72%_46%)]">📍</span> <?php echo htmlspecialchars($cmd['adresse']); ?>
                     </div>
+                    <?php endif; ?>
+
+                    <!-- Point de livraison sur la carte -->
+                    <?php if (!empty($cmd['lien_carte'])): ?>
+                    <a href="<?php echo htmlspecialchars($cmd['lien_carte']); ?>" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 transition-colors">
+                        🗺️ Voir sur la carte
+                    </a>
                     <?php endif; ?>
                     
                     <!-- Notes -->

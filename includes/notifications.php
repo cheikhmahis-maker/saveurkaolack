@@ -38,7 +38,8 @@ function envoyerEmailRestaurant(
     float  $total,
     string $mode_paiement,
     string $numero_tracking,
-    array  $items
+    array  $items,
+    string $lien_carte = ''
 ): bool {
     $email_resto = $restaurant['email'] ?? '';
     if (empty($email_resto) || !filter_var($email_resto, FILTER_VALIDATE_EMAIL)) {
@@ -63,6 +64,9 @@ function envoyerEmailRestaurant(
     $quartier_txt   = $quartier ? " — " . htmlspecialchars($quartier) : '';
     $notes_html     = $notes
         ? "<p style='background:#fff8e1;padding:8px 12px;border-left:3px solid #f59e0b;border-radius:4px;margin:12px 0 0;'>💬 <strong>Note client :</strong> " . htmlspecialchars($notes) . "</p>"
+        : '';
+    $carte_html     = $lien_carte
+        ? "<p style='margin:10px 0 0;'><a href='" . htmlspecialchars($lien_carte) . "' style='display:inline-block;background:#16a34a;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:bold;'>🗺️ Voir le point de livraison sur la carte</a></p>"
         : '';
     $url_dashboard  = BASE_URL . 'commandes.php';
     $sujet          = "🔔 Nouvelle commande #{$numero_tracking} — " . htmlspecialchars($nom_resto);
@@ -89,6 +93,7 @@ function envoyerEmailRestaurant(
             </a>
         </p>
         <p style="margin:6px 0;color:#555;">📍 {$adresse}{$quartier_txt}</p>
+        {$carte_html}
         {$notes_html}
 
         <h3 style="margin:24px 0 10px;font-size:16px;color:#7f1d0b;border-bottom:1px solid #f0e8df;padding-bottom:8px;">🛒 Commande</h3>
@@ -648,7 +653,8 @@ function buildMessageTelegram(
     float  $total,
     string $mode_paiement,
     string $numero_tracking,
-    array  $items
+    array  $items,
+    string $lien_carte = ''
 ): string {
     $lignes = '';
     foreach ($items as $item) {
@@ -659,12 +665,13 @@ function buildMessageTelegram(
     $paiement_ico = ($mode_paiement === 'wave') ? '💳 Wave' : '💵 Espèces';
     $quartier_txt = $quartier ? "\n📍 <b>Quartier :</b> " . htmlspecialchars($quartier) : '';
     $notes_txt    = $notes    ? "\n💬 <b>Note :</b> " . htmlspecialchars($notes)    : '';
+    $carte_txt    = $lien_carte ? "\n🗺️ <a href=\"" . htmlspecialchars($lien_carte) . "\">Voir le point de livraison sur la carte</a>" : '';
 
     return "🔔 <b>NOUVELLE COMMANDE</b>\n"
          . "<b>" . htmlspecialchars($resto_nom) . "</b>\n\n"
          . "👤 <b>" . htmlspecialchars($prenom) . "</b>\n"
          . "📞 <b>" . htmlspecialchars($telephone) . "</b>\n"
-         . "📍 " . htmlspecialchars($adresse) . $quartier_txt . $notes_txt . "\n\n"
+         . "📍 " . htmlspecialchars($adresse) . $quartier_txt . $carte_txt . $notes_txt . "\n\n"
          . "🛒 <b>Commande :</b>\n" . $lignes . "\n"
          . "💰 <b>Total : {$total_fmt} FCFA</b>\n"
          . $paiement_ico . "\n"

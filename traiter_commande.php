@@ -40,6 +40,8 @@ $quartier     = substr(trim($_POST['quartier']      ?? ''), 0, 100);
 $notes        = substr(trim($_POST['notes']         ?? ''), 0, 500);
 $restaurant_id = intval($_POST['restaurant_id'] ?? 0);
 $paiement_post = trim($_POST['paiement']     ?? 'espece');
+// Point de livraison placé sur la carte (optionnel) ; ignoré s'il est hors de Kaolack
+$point_gps     = pointLivraisonValide($_POST['gps_lat'] ?? null, $_POST['gps_lng'] ?? null);
 
 if (empty($prenom) || empty($telephone) || empty($adresse)) {
     $_SESSION['erreur_commande'] = "Veuillez remplir les champs obligatoires : nom, téléphone et adresse.";
@@ -69,18 +71,18 @@ if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 $mode_paiement_db = ($paiement_post === 'wave') ? 'wave' : 'especes';
 $items = $_SESSION['cart'];
 
-function _envoyerNotificationsRestaurant(array $restaurant, string $prenom, string $telephone, string $adresse, string $quartier, string $notes, float $total, string $mode_paiement, string $numero_tracking, array $items): void {
+function _envoyerNotificationsRestaurant(array $restaurant, string $prenom, string $telephone, string $adresse, string $quartier, string $notes, float $total, string $mode_paiement, string $numero_tracking, array $items, string $lien_carte = ''): void {
     if (empty($restaurant)) {
         return;
     }
     // Email au restaurant
-    $email_ok = envoyerEmailRestaurant($restaurant, $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement, $numero_tracking, $items);
+    $email_ok = envoyerEmailRestaurant($restaurant, $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement, $numero_tracking, $items, $lien_carte);
 
     // Telegram — le token vient de config.php (TELEGRAM_BOT_TOKEN), seul le chat_id est par restaurant
     $chat_id = $restaurant['telegram_chat_id'] ?? '';
     $telegram_ok = null;
     if (!empty($chat_id)) {
-        $msg = buildMessageTelegram($restaurant['nom'] ?? '', $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement, $numero_tracking, $items);
+        $msg = buildMessageTelegram($restaurant['nom'] ?? '', $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement, $numero_tracking, $items, $lien_carte);
         $telegram_ok = envoyerNotificationTelegram('', $chat_id, $msg); // '' → utilise TELEGRAM_BOT_TOKEN
     }
 
@@ -156,14 +158,20 @@ try {
         $stmt_check->execute([$numero_tracking]);
     }
 
-    $client_info = json_encode([
+    $client_info_tab = [
         'prenom'    => $prenom,
         'telephone' => $telephone,
         'email'     => $email,
         'adresse'   => $adresse,
         'quartier'  => $quartier,
         'notes'     => $notes,
-    ]);
+    ];
+    if ($point_gps) {
+        $client_info_tab['gps_lat'] = $point_gps[0];
+        $client_info_tab['gps_lng'] = $point_gps[1];
+    }
+    $lien_carte  = lienCarteLivraison($client_info_tab);
+    $client_info = json_encode($client_info_tab);
 
     assurerSchemaTelegram($pdo);
     assurerSchemaPush($pdo);
@@ -276,7 +284,7 @@ try {
         : false;
 
     // Notifier le restaurant (email + Telegram)
-    _envoyerNotificationsRestaurant($restaurant_row, $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement_db, $numero_tracking, $items);
+    _envoyerNotificationsRestaurant($restaurant_row, $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement_db, $numero_tracking, $items, $lien_carte);
 
     $_SESSION['cart']                        = [];
     $_SESSION['dernier_numero_tracking']     = $numero_tracking;

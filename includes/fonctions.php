@@ -456,6 +456,36 @@ function formatTelLien(string $telephone): string {
 }
 
 /**
+ * Point de livraison GPS envoyé par le formulaire de commande.
+ * Renvoie [lat, lng] arrondis, ou null si absent, invalide ou à plus de
+ * 40 km de Kaolack (position d'ordinateur ou de réseau sans valeur pour le livreur).
+ */
+function pointLivraisonValide($lat, $lng): ?array {
+    if (!is_numeric($lat) || !is_numeric($lng)) {
+        return null;
+    }
+    $lat = (float) $lat;
+    $lng = (float) $lng;
+    // Kaolack : 14.1652, -16.0758 ; 0.36° ≈ 40 km
+    if (abs($lat - 14.1652) > 0.36 || abs($lng - (-16.0758)) > 0.36) {
+        return null;
+    }
+    return [round($lat, 6), round($lng, 6)];
+}
+
+/**
+ * Lien Google Maps vers le point de livraison d'une commande (client_info décodé),
+ * ou '' si le client n'a pas placé de point.
+ */
+function lienCarteLivraison(array $client_info): string {
+    $point = pointLivraisonValide($client_info['gps_lat'] ?? null, $client_info['gps_lng'] ?? null);
+    if (!$point) {
+        return '';
+    }
+    return 'https://www.google.com/maps/search/?api=1&query=' . $point[0] . ',' . $point[1];
+}
+
+/**
  * =====================================================
  * ESSAI GRATUIT & ABONNEMENT RESTAURANT
  * =====================================================

@@ -77,6 +77,7 @@ try {
             $cmd['client_tel']     = $info['telephone'] ?? '';
             $cmd['client_adresse'] = $info['adresse']   ?? '';
             $cmd['client_quartier']= $info['quartier']  ?? '';
+            $cmd['lien_carte']     = lienCarteLivraison($info);
             $cmd['client_notes']   = $info['notes']     ?? '';
         }
         unset($cmd);
@@ -274,6 +275,12 @@ require_once 'includes/header.php';
                                 — <?php echo htmlspecialchars($cmd['client_quartier']); ?>
                                 <?php endif; ?>
                             </div>
+                            <?php endif; ?>
+                            <?php if (!empty($cmd['lien_carte'])): ?>
+                            <a href="<?php echo htmlspecialchars($cmd['lien_carte']); ?>" target="_blank" rel="noopener noreferrer"
+                               class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:underline">
+                                🗺️ Voir sur la carte
+                            </a>
                             <?php endif; ?>
                             <?php if (!empty($cmd['client_notes'])): ?>
                             <div class="text-xs text-orange-600 mt-0.5">
