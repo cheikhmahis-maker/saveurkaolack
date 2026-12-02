@@ -157,9 +157,10 @@ if ($_is_local) {
     define('DB_USER',    'root');
     define('DB_PASS',    '');
 } else {
-    // ⚠️ À REMPLIR une fois l'hébergeur de production choisi (host + nom de BDD fournis par l'hébergeur).
-    define('DB_HOST',    'À_DEFINIR');
-    define('DB_NAME',    'À_DEFINIR');
+    // Hostinger : base créée le 02/12/2026 pour saveurkaolack.com (le site et la base sont
+    // sur le même serveur, d'où « localhost »). Identifiant et mot de passe : includes/secrets.php.
+    define('DB_HOST',    'localhost');
+    define('DB_NAME',    'u748091734_saveur');
     define('DB_USER',    DB_USER_PROD);
     define('DB_PASS',    DB_PASS_PROD);
 }
