@@ -334,6 +334,14 @@ $date_jour = date('d/m/Y');
                        placeholder="77 000 00 00">
             </div>
 
+            <label class="flex items-start gap-2.5 rounded-xl border border-[hsl(30_25%_86%)] bg-[hsl(36_78%_92%)]/30 px-3 py-2.5 cursor-pointer">
+                <input type="checkbox" id="modal-renvoyer-identifiants" class="mt-0.5 h-4 w-4 shrink-0">
+                <span class="text-xs text-[hsl(20_30%_14%)]">
+                    <strong>Envoyer de nouveaux identifiants à cet email</strong><br>
+                    <span class="text-[hsl(25_15%_42%)]">Un nouveau mot de passe est créé, l'ancien ne marchera plus. Fait automatiquement si vous corrigez l'email d'un restaurant qui ne s'est jamais connecté.</span>
+                </span>
+            </label>
+
             <div class="flex gap-3 pt-2">
                 <button type="submit" id="btn-sauvegarder-email"
                         class="flex-1 rounded-xl bg-[hsl(14_72%_46%)] px-6 py-2.5 text-white text-sm font-medium hover:bg-[hsl(14_72%_40%)] transition-colors disabled:opacity-60">
@@ -417,6 +425,7 @@ function ouvrirModalEmail(btn) {
     document.getElementById('modal-restaurant-id').value    = btn.dataset.id;
     document.getElementById('modal-email-input').value      = btn.dataset.email || '';
     document.getElementById('modal-telephone-input').value  = btn.dataset.telephone || '';
+    document.getElementById('modal-renvoyer-identifiants').checked = false;
     document.getElementById('modal-email-erreur').classList.add('hidden');
     document.getElementById('modal-email-succes').classList.add('hidden');
     document.getElementById('modal-email').classList.remove('hidden');
@@ -445,18 +454,26 @@ function soumettreEmail(e) {
     const id        = document.getElementById('modal-restaurant-id').value;
     const email     = document.getElementById('modal-email-input').value.trim();
     const telephone = document.getElementById('modal-telephone-input').value.trim();
+    const renvoyer  = document.getElementById('modal-renvoyer-identifiants').checked ? '1' : '';
 
     fetch('ajax/modifier_email_restaurant.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: `id=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}&telephone=${encodeURIComponent(telephone)}&csrf_token=${encodeURIComponent(CSRF_TOKEN)}`
+        body: `id=${encodeURIComponent(id)}&email=${encodeURIComponent(email)}&telephone=${encodeURIComponent(telephone)}&renvoyer_identifiants=${renvoyer}&csrf_token=${encodeURIComponent(CSRF_TOKEN)}`
     })
     .then(r => r.json())
     .then(data => {
         if (data.success) {
+            if (data.alerte) {
+                // Message à lire avant de recharger (ex. identifiants à transmettre à la main)
+                alert(data.message);
+                fermerModalEmail();
+                location.reload();
+                return;
+            }
             sucDiv.textContent = data.message;
             sucDiv.classList.remove('hidden');
-            setTimeout(() => { fermerModalEmail(); location.reload(); }, 1200);
+            setTimeout(() => { fermerModalEmail(); location.reload(); }, 2500);
         } else {
             errDiv.textContent = data.message;
             errDiv.classList.remove('hidden');
