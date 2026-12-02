@@ -36,7 +36,7 @@ try {
     
     switch ($action) {
         case 'activer':
-            $stmt = $pdo->prepare("SELECT id, nom, email, telephone, utilisateur_id FROM restaurants WHERE id = ?");
+            $stmt = $pdo->prepare("SELECT id, nom, email, telephone, statut, utilisateur_id FROM restaurants WHERE id = ?");
             $stmt->execute([$restaurant_id]);
             $resto = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$resto) {
@@ -58,7 +58,16 @@ try {
 
             $stmt = $pdo->prepare("UPDATE restaurants SET statut = 'actif' WHERE id = ?");
             $stmt->execute([$restaurant_id]);
-            echo json_encode(['success' => true, 'message' => 'Restaurant activé avec succès' . $compte_info]);
+
+            // Restaurant qui avait déjà son compte (ex. suspendu) : le prévenir qu'il est de
+            // nouveau en ligne. Sans compte, l'email d'identifiants ci-dessus le prévient déjà.
+            $info_email = '';
+            if (!empty($resto['utilisateur_id']) && $resto['statut'] !== 'actif') {
+                $info_email = envoyerEmailDecisionRestaurant($resto['nom'], (string) $resto['email'], 'reactive')
+                    ? ' Le restaurant a été prévenu par email.'
+                    : ' ⚠️ Email non envoyé : prévenez le restaurant vous-même.';
+            }
+            echo json_encode(['success' => true, 'message' => 'Restaurant activé avec succès.' . $compte_info . $info_email]);
             break;
             
         case 'suspendre':

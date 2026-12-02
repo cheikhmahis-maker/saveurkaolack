@@ -365,7 +365,7 @@ const CSRF_TOKEN = <?php echo json_encode(genererTokenCSRF()); ?>;
 function changerStatut(restaurantId, nouveauStatut) {
     const action = nouveauStatut === 'actif' ? 'activer' : 'suspendre';
     const message = action === 'activer'
-        ? 'Activer ce restaurant ?'
+        ? 'Activer ce restaurant ?\n\nLe restaurant sera prévenu par email.'
         : 'Suspendre ce restaurant ? Il ne sera plus visible.\n\nLe restaurant sera prévenu par email.';
 
     if (!confirm(message)) return;

@@ -288,10 +288,10 @@ HTML;
 }
 
 /**
- * Prévient un restaurant par email quand l'admin refuse sa demande, le suspend ou le
- * supprime : sans ce message, il découvrait seul qu'il n'était plus sur le site.
+ * Prévient un restaurant par email quand l'admin refuse sa demande, le suspend, le
+ * supprime ou le remet en ligne : sans ce message, il découvrait seul ce qui avait changé.
  *
- * @param string $type 'refuse' | 'suspendu' | 'supprime'
+ * @param string $type 'refuse' | 'suspendu' | 'supprime' | 'reactive'
  * @return bool true si l'email est parti
  */
 function envoyerEmailDecisionRestaurant(string $nom_resto, string $email_resto, string $type): bool {
@@ -323,6 +323,15 @@ function envoyerEmailDecisionRestaurant(string $nom_resto, string $email_resto, 
             $titre  = "Restaurant retiré du site";
             $corps  = "<p>Votre restaurant <strong>{$nom}</strong> a été retiré de Saveur Kaolack, ainsi que votre compte de connexion.</p>"
                     . "<p>Si vous pensez qu'il s'agit d'une erreur, ou si vous souhaitez revenir sur le site, contactez-nous.</p>";
+            break;
+        case 'reactive':
+            $lien   = htmlspecialchars(BASE_URL . 'connexion.php', ENT_QUOTES, 'UTF-8');
+            $sujet  = "Votre restaurant est de nouveau en ligne sur Saveur Kaolack";
+            $titre  = "🎉 De nouveau en ligne !";
+            $corps  = "<p>Bonne nouvelle : votre restaurant <strong>{$nom}</strong> est <strong>de nouveau en ligne</strong> sur Saveur Kaolack.</p>"
+                    . "<p>Les clients peuvent à nouveau le voir et commander. Vérifiez que votre menu et vos horaires sont à jour.</p>"
+                    . "<p style='text-align:center;margin:24px 0;'><a href='{$lien}' style='display:inline-block;background:#c0392b;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;'>Me connecter</a></p>"
+                    . "<p>Une question ? Contactez-nous.</p>";
             break;
         default:
             return false;
