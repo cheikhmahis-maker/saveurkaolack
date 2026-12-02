@@ -54,11 +54,6 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
-    <url>
-        <loc><?php echo BASE_URL; ?>suivi.php</loc>
-        <changefreq>monthly</changefreq>
-        <priority>0.3</priority>
-    </url>
     <?php foreach ($restaurants as $r): ?>
     <url>
         <loc><?php echo BASE_URL; ?>restaurant.php?id=<?php echo (int) $r['id']; ?></loc>
