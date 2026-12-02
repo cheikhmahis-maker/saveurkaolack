@@ -134,6 +134,11 @@ function initChartCommandes() {
     });
 }
 
+// Jeton de sécurité (CSRF) défini par la page admin : const CSRF_TOKEN = '...'
+function jetonCSRF() {
+    return typeof CSRF_TOKEN !== 'undefined' ? encodeURIComponent(CSRF_TOKEN) : '';
+}
+
 // ─── VALIDATION/REJET D'UN RESTAURANT EN AJAX ───
 function validerRestaurant(restaurantId, action) {
     // Confirmation avant rejet
@@ -156,7 +161,7 @@ function validerRestaurant(restaurantId, action) {
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: `restaurant_id=${restaurantId}&action=${action}`
+        body: `restaurant_id=${restaurantId}&action=${action}&csrf_token=${jetonCSRF()}`
     })
     .then(response => response.json())
     .then(data => {
@@ -396,7 +401,7 @@ function changerStatut(restaurantId, nouveauStatut) {
     fetch('ajax/restaurant_action.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: `action=${action}&id=${restaurantId}`
+        body: `action=${action}&id=${restaurantId}&csrf_token=${jetonCSRF()}`
     })
     .then(r => {
         console.log('Réponse serveur:', r.status, r.statusText);
@@ -434,7 +439,7 @@ function supprimerRestaurant(restaurantId, nomRestaurant) {
     fetch('ajax/restaurant_action.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: `action=supprimer&id=${restaurantId}`
+        body: `action=supprimer&id=${restaurantId}&csrf_token=${jetonCSRF()}`
     })
     .then(r => r.json())
     .then(data => {

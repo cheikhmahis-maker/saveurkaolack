@@ -351,7 +351,7 @@ $date_jour = date('d/m/Y');
 <script src="../assets/js/dashboard_admin.min.js"></script>
 
 <script>
-const CSRF_TOKEN = <?php echo json_encode($_SESSION['csrf_token'] ?? ''); ?>;
+const CSRF_TOKEN = <?php echo json_encode(genererTokenCSRF()); ?>;
 
 // ─── CHANGER STATUT RESTAURANT (ACTIVER/SUSPENDRE) ───
 function changerStatut(restaurantId, nouveauStatut) {

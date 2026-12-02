@@ -576,6 +576,7 @@ $mois_actuel = $mois_fr[date('n') - 1] . ' ' . date('Y');
 <!-- Données pour le graphique Chart.js -->
 <script>
 window.chartData = <?php echo json_encode($graphique_data); ?>;
+const CSRF_TOKEN = <?php echo json_encode(genererTokenCSRF()); ?>;
 </script>
 
 <script src="../assets/js/dashboard_admin.min.js"></script>
