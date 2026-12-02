@@ -22,11 +22,11 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,           // Lancer exceptions en cas d'erreur
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,      // Retourner tableaux associatifs
         PDO::ATTR_EMULATE_PREPARES => false,                   // Désactiver émulation prepared statements
-        // Pas de connexion persistante : sur un hébergement mutualisé (LWS…), elles restent
+        // Pas de connexion persistante : sur un hébergement mutualisé (Hostinger…), elles restent
         // ouvertes et peuvent dépasser la limite de connexions simultanées autorisée.
         PDO::ATTR_PERSISTENT => false,
-        // Heure du Sénégal (UTC+0, sans heure d'été) pour la base aussi : l'hébergeur (LWS,
-        // en France) a une heure d'avance en hiver, ce qui décalerait l'heure des commandes.
+        // Heure du Sénégal (UTC+0, sans heure d'été) pour la base aussi : les serveurs de
+        // l'hébergeur peuvent être réglés sur une autre heure, ce qui décalerait l'heure des commandes.
         PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES " . DB_CHARSET . " COLLATE utf8mb4_unicode_ci, time_zone = '+00:00'"
     ];
     

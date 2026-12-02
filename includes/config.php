@@ -111,7 +111,7 @@ define('LEGAL_ADRESSE',         'Kaolack, Sénégal'); // Adresse complète (qua
 define('LEGAL_NINEA',           'En cours d\'attribution'); // Numéro NINEA
 define('LEGAL_RCCM',            'En cours d\'attribution'); // Numéro au Registre du commerce (RCCM)
 define('LEGAL_RESPONSABLE',     'Mouhamadou Mahi Sy'); // Prénom et nom du responsable de la publication
-define('LEGAL_HEBERGEUR',       'LWS - Ligne Web Services SAS, 10 rue Penthièvre, 75008 Paris, France - www.lws.fr'); // Nom, adresse et site web de l'hébergeur
+define('LEGAL_HEBERGEUR',       'Hostinger International Ltd, 61 Lordou Vironos str., 6023 Larnaca, Chypre - www.hostinger.com'); // Nom, adresse et site web de l'hébergeur
 define('LEGAL_RECEPISSE_CDP',   ''); // Numéro de récépissé de la déclaration à la CDP, une fois obtenu
 
 // ─── Uploads ─────────────────────────────────────────────────────────────────
