@@ -348,7 +348,7 @@ $date_jour = date('d/m/Y');
     </div>
 </div>
 
-<script src="../assets/js/dashboard_admin.min.js"></script>
+<script src="../assets/js/dashboard_admin.min.js?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/js/dashboard_admin.min.js'); ?>"></script>
 
 <script>
 const CSRF_TOKEN = <?php echo json_encode(genererTokenCSRF()); ?>;

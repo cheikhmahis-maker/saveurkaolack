@@ -76,7 +76,8 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="<?php echo ASSETS_URL; ?>css/tailwind.css" rel="stylesheet">
+    <!-- ?v= : change à chaque mise en ligne, pour que les navigateurs reprennent le nouveau fichier -->
+    <link href="<?php echo ASSETS_URL; ?>css/tailwind.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/tailwind.css'); ?>" rel="stylesheet">
 </head>
 <body class="min-h-screen bg-[hsl(38_44%_96%)]">
     <?php if ($isDashboardPage): ?>

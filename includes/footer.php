@@ -69,7 +69,7 @@
 
     <!-- Assistant Virtuel (masqué sur les tableaux de bord resto/admin : cache la barre de navigation mobile) -->
     <?php if (empty($isDashboardPage) && CHATBOT_ACTIF): ?>
-    <script src="<?php echo BASE_URL; ?>assets/js/chatbot.min.js"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/chatbot.min.js?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/js/chatbot.min.js'); ?>"></script>
     <?php endif; ?>
 </body>
 </html>

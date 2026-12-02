@@ -579,6 +579,6 @@ window.chartData = <?php echo json_encode($graphique_data); ?>;
 const CSRF_TOKEN = <?php echo json_encode(genererTokenCSRF()); ?>;
 </script>
 
-<script src="../assets/js/dashboard_admin.min.js"></script>
+<script src="../assets/js/dashboard_admin.min.js?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/js/dashboard_admin.min.js'); ?>"></script>
 
 <?php require_once '../includes/footer.php'; ?>
