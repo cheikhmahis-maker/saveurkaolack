@@ -150,7 +150,7 @@ require_once 'includes/header.php';
     <?php if (!empty($notif_client)): ?>
     <!-- Client prévenu du changement de statut : email automatique + WhatsApp en un clic -->
     <div class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-        <p class="font-semibold">✅ Commande <?php echo e($notif_client['numero']); ?> : « <?php echo e($notif_client['etape']); ?> » enregistré.</p>
+        <p class="font-semibold">✅ Commande <?php echo e($notif_client['numero']); ?> : étape « <?php echo e($notif_client['etape']); ?> » enregistrée.</p>
         <p class="mt-1">
             <?php if ($notif_client['email_envoye']): ?>
                 📧 Le client a été prévenu par email.

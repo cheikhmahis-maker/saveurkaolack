@@ -730,20 +730,20 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     
     // Verifier si un fichier a ete upload
     if (!isset($file['tmp_name']) || empty($file['tmp_name'])) {
-        return ['success' => false, 'filename' => null, 'error' => 'Aucun fichier selectionne'];
+        return ['success' => false, 'filename' => null, 'error' => 'Aucun fichier sélectionné'];
     }
-    
+
     // Verifier les erreurs d'upload PHP
     if ($file['error'] !== UPLOAD_ERR_OK) {
         $erreurs = [
-            UPLOAD_ERR_INI_SIZE => 'Le fichier depasse la taille autorisee par le serveur',
-            UPLOAD_ERR_FORM_SIZE => 'Le fichier depasse la taille autorisee par le formulaire',
-            UPLOAD_ERR_PARTIAL => 'Le fichier a ete partiellement upload',
-            UPLOAD_ERR_NO_FILE => 'Aucun fichier n\'a ete upload',
+            UPLOAD_ERR_INI_SIZE => 'Le fichier dépasse la taille autorisée par le serveur',
+            UPLOAD_ERR_FORM_SIZE => 'Le fichier dépasse la taille autorisée par le formulaire',
+            UPLOAD_ERR_PARTIAL => 'Le fichier n\'a été envoyé qu\'en partie',
+            UPLOAD_ERR_NO_FILE => 'Aucun fichier n\'a été envoyé',
             UPLOAD_ERR_NO_TMP_DIR => 'Dossier temporaire manquant',
-            UPLOAD_ERR_CANT_WRITE => 'Erreur d\'ecriture sur le disque'
+            UPLOAD_ERR_CANT_WRITE => 'Erreur d\'écriture sur le disque'
         ];
-        return ['success' => false, 'filename' => null, 'error' => $erreurs[$file['error']] ?? 'Erreur d\'upload inconnue'];
+        return ['success' => false, 'filename' => null, 'error' => $erreurs[$file['error']] ?? 'Erreur d\'envoi inconnue'];
     }
     
     // Verifier la taille du fichier
@@ -757,7 +757,7 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     
     // Verifier l'extension
     if (!in_array($extension, $extensionsAutorisees)) {
-        return ['success' => false, 'filename' => null, 'error' => 'Extension non autorisee (jpg, jpeg, png, webp uniquement)'];
+        return ['success' => false, 'filename' => null, 'error' => 'Format non autorisé (jpg, jpeg, png, webp uniquement)'];
     }
     
     // Verifier le type MIME reel (plus fiable que l'extension)
@@ -795,7 +795,7 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     // Creer le dossier s'il n'existe pas
     if (!is_dir($destination)) {
         if (!mkdir($destination, 0755, true)) {
-            return ['success' => false, 'filename' => null, 'error' => 'Impossible de creer le dossier de destination'];
+            return ['success' => false, 'filename' => null, 'error' => 'Impossible de créer le dossier de destination'];
         }
     }
     
@@ -814,7 +814,7 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     } else {
         // GD non disponible : déplacer l'image sans redimensionnement
         if (!move_uploaded_file($file['tmp_name'], $cheminComplet)) {
-            return ['success' => false, 'filename' => null, 'error' => 'Erreur lors de l\'upload du fichier'];
+            return ['success' => false, 'filename' => null, 'error' => 'Erreur lors de l\'envoi du fichier'];
         }
     }
     
