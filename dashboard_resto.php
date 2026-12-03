@@ -114,7 +114,7 @@ require_once 'includes/header.php';
 ?>
 
 <div class="container mx-auto px-4 max-w-7xl py-8 pb-24 lg:pb-8">
-    <div class="grid gap-6 lg:grid-cols-4">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-4">
         <!-- Sidebar Navigation — cachée sur mobile, visible sur grand écran -->
         <div class="hidden lg:block lg:col-span-1">
             <div class="rounded-2xl bg-[hsl(14,72%,46%)] p-4 text-white mb-4">
@@ -218,6 +218,30 @@ require_once 'includes/header.php';
             </div>
             <?php endif; ?>
 
+            <?php if ($restaurant && empty($restaurant['wave_api_key'])): ?>
+            <!-- Wave pas encore activé : visible sur téléphone aussi (le menu de gauche y est caché) -->
+            <div class="mb-6 rounded-2xl bg-gradient-to-br from-[hsl(200_80%_40%)] to-[hsl(200_80%_25%)] p-5 text-white">
+                <div class="flex items-start gap-3">
+                    <span class="text-3xl leading-none shrink-0">🌊</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-lg">Activez le paiement Wave</div>
+                        <p class="text-sm text-white/85 mt-1">
+                            Vos clients pourront payer par Wave en commandant. L'argent arrive directement sur votre compte Wave Business.
+                            <span class="text-white/70">Facultatif : sans Wave, vos clients paient en espèces à la livraison.</span>
+                        </p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="aide_wave.php" class="inline-flex items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[hsl(200_80%_30%)] hover:bg-white/90 transition-colors">
+                                Comment activer Wave →
+                            </a>
+                            <a href="modifier_restaurant.php#wave" class="inline-flex items-center rounded-xl border border-white/50 px-4 py-2 text-sm font-medium text-white hover:bg-white/10 transition-colors">
+                                J'ai déjà ma clé Wave
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
+
     <?php if ($restaurant): ?>
     <!-- Statistiques -->
     <div class="mb-8 grid gap-4 sm:grid-cols-3">
@@ -235,7 +259,8 @@ require_once 'includes/header.php';
         </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <!-- grid-cols-1 : sur téléphone, un nom de plat très long ne doit pas élargir la page -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Commandes récentes -->
         <div class="rounded-2xl bg-[hsl(36_50%_98%)] border border-[hsl(30_25%_86%)] p-6 shadow-soft">
             <div class="mb-4 flex items-center justify-between">
@@ -506,7 +531,7 @@ require_once 'includes/header.php';
 <?php endif; ?>
 <!-- Barre de navigation mobile (visible uniquement sur téléphone) -->
 <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[hsl(30_25%_86%)] shadow-lg">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid grid-cols-6 h-16">
         <a href="dashboard_resto.php" class="flex flex-col items-center justify-center gap-1 text-[hsl(14_72%_46%)]">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
@@ -533,6 +558,14 @@ require_once 'includes/header.php';
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
             </svg>
             <span class="text-xs">Profil</span>
+        </a>
+        <!-- Paiement Wave & notifications Telegram (seul accès sur téléphone) -->
+        <a href="modifier_restaurant.php#wave" class="flex flex-col items-center justify-center gap-1 text-[hsl(25_15%_42%)] relative">
+            <span class="text-lg leading-5">⚙️</span>
+            <?php if (empty($restaurant['wave_api_key'])): ?>
+            <span class="absolute top-2 right-3 h-2.5 w-2.5 rounded-full bg-orange-500" title="Wave pas encore activé"></span>
+            <?php endif; ?>
+            <span class="text-xs">Réglages</span>
         </a>
         <a href="deconnexion.php" class="flex flex-col items-center justify-center gap-1 text-red-500">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

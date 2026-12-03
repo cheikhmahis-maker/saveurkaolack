@@ -163,7 +163,7 @@ require_once 'includes/header.php';
         </div>
 
         <!-- Clé API Wave -->
-        <div id="wave" class="rounded-xl border border-[hsl(30_25%_86%)] bg-[hsl(36_78%_92%)]/20 p-4">
+        <div id="wave" class="scroll-mt-24 rounded-xl border border-[hsl(30_25%_86%)] bg-[hsl(36_78%_92%)]/20 p-4">
             <div class="flex items-center gap-2 mb-3">
                 <span class="text-xl">🌊</span>
                 <span class="font-medium text-[hsl(20_30%_14%)]">Paiement Wave</span>
