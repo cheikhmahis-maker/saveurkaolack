@@ -175,7 +175,7 @@ require_once 'includes/header.php';
             </div>
             <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">
                 Clé API Wave
-                <span class="text-xs font-normal text-[hsl(25_15%_42%)]"> — depuis developer.wave.com</span>
+                <span class="text-xs font-normal text-[hsl(25_15%_42%)]"> — depuis business.wave.com</span>
                 <a href="aide_wave.php" class="ml-2 text-xs text-[hsl(14_72%_46%)] hover:underline font-normal">Comment faire ?</a>
             </label>
             <input type="password" name="wave_api_key"

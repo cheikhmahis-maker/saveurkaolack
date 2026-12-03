@@ -89,10 +89,10 @@ require_once 'includes/header.php';
                 <div class="rounded-xl bg-blue-50 border border-blue-200 p-4">
                     <p class="text-sm font-medium text-blue-800 mb-2">Comment ouvrir un compte Wave Business :</p>
                     <ol class="text-sm text-blue-700 space-y-1.5 list-decimal list-inside">
-                        <li>Appelez Wave au <strong>33 867 00 00</strong> ou rendez-vous dans une agence Wave à Kaolack</li>
+                        <li>Appelez le service client Wave au <a href="tel:200600" class="font-bold underline">200 600</a> ou rendez-vous dans une agence Wave à Kaolack</li>
                         <li>Dites que vous voulez un <strong>compte marchand</strong> pour recevoir des paiements en ligne</li>
                         <li>Apportez votre <strong>CNI</strong> et le <strong>NINEA</strong> de votre restaurant (ou registre de commerce)</li>
-                        <li>Wave activera votre compte sous 24 à 48h</li>
+                        <li>Wave vérifie votre dossier puis active votre compte (comptez quelques jours)</li>
                     </ol>
                 </div>
                 <div class="flex items-start gap-2 text-sm text-[hsl(25_15%_42%)]">
@@ -125,37 +125,47 @@ require_once 'includes/header.php';
                     <li class="flex gap-4">
                         <div class="h-7 w-7 rounded-full bg-[hsl(36_78%_92%)] text-[hsl(14_72%_46%)] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">2</div>
                         <div>
-                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Allez sur le site des développeurs Wave</p>
-                            <div class="mt-1.5 inline-flex items-center gap-2 rounded-lg bg-[hsl(20_30%_14%)] px-3 py-1.5">
+                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Allez sur le portail Wave Business</p>
+                            <a href="https://business.wave.com" target="_blank" rel="noopener noreferrer" class="mt-1.5 inline-flex items-center gap-2 rounded-lg bg-[hsl(20_30%_14%)] px-3 py-1.5 hover:opacity-90">
                                 <svg class="h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/>
                                 </svg>
-                                <span class="text-white font-mono text-xs">developer.wave.com</span>
-                            </div>
+                                <span class="text-white font-mono text-xs">business.wave.com</span>
+                            </a>
                         </div>
                     </li>
                     <li class="flex gap-4">
                         <div class="h-7 w-7 rounded-full bg-[hsl(36_78%_92%)] text-[hsl(14_72%_46%)] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">3</div>
                         <div>
-                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Connectez-vous avec votre numéro Wave Business</p>
-                            <p class="text-xs text-[hsl(25_15%_42%)] mt-0.5">Le même numéro que votre compte marchand Wave</p>
+                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Connectez-vous avec votre compte Wave Business</p>
+                            <p class="text-xs text-[hsl(25_15%_42%)] mt-0.5">Le même compte que celui qui reçoit vos paiements marchands</p>
                         </div>
                     </li>
                     <li class="flex gap-4">
                         <div class="h-7 w-7 rounded-full bg-[hsl(36_78%_92%)] text-[hsl(14_72%_46%)] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">4</div>
                         <div>
-                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Cliquez sur <strong>"API Keys"</strong> dans le menu</p>
-                            <p class="text-xs text-[hsl(25_15%_42%)] mt-0.5">Ou "Clés API" si le site est en français</p>
+                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Ouvrez la partie <strong>« Développeurs »</strong>, puis <strong>« Clés API »</strong>, et créez une nouvelle clé</p>
+                            <p class="text-xs text-[hsl(25_15%_42%)] mt-0.5">« Developer » puis « API Keys » si le portail est en anglais</p>
                         </div>
                     </li>
                     <li class="flex gap-4">
                         <div class="h-7 w-7 rounded-full bg-[hsl(36_78%_92%)] text-[hsl(14_72%_46%)] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">5</div>
                         <div>
-                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Copiez votre clé API</p>
+                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Réglez la clé avant de la créer</p>
+                            <ul class="mt-1.5 space-y-1.5 text-xs">
+                                <li class="flex gap-2 text-[hsl(20_30%_14%)]"><span class="text-green-600 font-bold">✓</span><span>Donnez-lui l'accès <strong>« Checkout »</strong> (paiement en ligne)</span></li>
+                                <li class="flex gap-2 text-red-700"><span class="font-bold">✗</span><span><strong>Ne cochez pas</strong> « signature des requêtes » (<em>request signing</em>) : avec cette option, les paiements Wave échoueraient sur Saveur Kaolack</span></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <div class="h-7 w-7 rounded-full bg-[hsl(36_78%_92%)] text-[hsl(14_72%_46%)] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">6</div>
+                        <div>
+                            <p class="font-medium text-[hsl(20_30%_14%)] text-sm">Copiez votre clé tout de suite</p>
                             <div class="mt-2 rounded-lg bg-[hsl(20_30%_14%)]/5 border border-[hsl(30_25%_86%)] px-3 py-2">
                                 <p class="font-mono text-xs text-[hsl(25_15%_42%)]">wave_sn_prod_AbCdEfGhIjKl...</p>
                             </div>
-                            <p class="text-xs text-[hsl(25_15%_42%)] mt-1">La clé commence toujours par <strong>wave_sn_prod_</strong></p>
+                            <p class="text-xs text-[hsl(25_15%_42%)] mt-1">La clé commence par <strong>wave_sn_prod_</strong>. Ensuite, le portail n'en affiche plus que les 4 derniers caractères : si vous la perdez, il faudra en créer une nouvelle.</p>
                         </div>
                     </li>
                 </ol>
@@ -198,7 +208,7 @@ require_once 'includes/header.php';
                     </li>
                     <li class="flex gap-3 text-sm text-[hsl(20_30%_14%)]">
                         <span class="font-bold text-[hsl(14_72%_46%)] shrink-0">2.</span>
-                        <span>Allez sur <strong>"Modifier mes infos"</strong> dans le menu de gauche</span>
+                        <span>Dans le menu de gauche de votre tableau de bord, cliquez sur <strong>« ⚙️ Paiement &amp; Notifications »</strong></span>
                     </li>
                     <li class="flex gap-3 text-sm text-[hsl(20_30%_14%)]">
                         <span class="font-bold text-[hsl(14_72%_46%)] shrink-0">3.</span>
@@ -209,12 +219,12 @@ require_once 'includes/header.php';
                         <span>Collez votre clé API dans le champ et cliquez <strong>"Enregistrer"</strong></span>
                     </li>
                 </ol>
-                <a href="modifier_restaurant.php"
+                <a href="modifier_restaurant.php#wave"
                    class="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-[hsl(14_72%_46%)] px-6 py-3 text-white font-semibold hover:bg-[hsl(14_72%_40%)] transition-colors">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                     </svg>
-                    Aller dans "Modifier mes infos" →
+                    Aller coller ma clé Wave →
                 </a>
                 <?php else: ?>
                 <div class="flex items-center gap-3 text-green-700">
@@ -228,6 +238,12 @@ require_once 'includes/header.php';
                     Modifier ma clé Wave
                 </a>
                 <?php endif; ?>
+
+                <!-- Vérifier que tout marche avant d'attendre de vrais clients -->
+                <div class="flex items-start gap-2 rounded-xl bg-blue-50 border border-blue-200 p-3 text-sm text-blue-800">
+                    <span class="shrink-0">🧪</span>
+                    <span><strong>Faites un essai :</strong> passez vous-même une petite commande sur votre restaurant en payant par Wave, puis vérifiez que l'argent arrive bien sur votre compte Wave Business.</span>
+                </div>
             </div>
         </div>
 
@@ -282,7 +298,7 @@ require_once 'includes/header.php';
                     </svg>
                 </summary>
                 <div class="border-t border-[hsl(30_25%_86%)] px-5 py-4 text-sm text-[hsl(25_15%_42%)]">
-                    Retournez sur <strong>developer.wave.com</strong>, générez une nouvelle clé API, puis collez-la dans <strong>"Modifier mes infos"</strong> sur Saveur Kaolack. L'ancienne clé sera remplacée automatiquement.
+                    Retournez sur <strong>business.wave.com</strong> (« Développeurs » → « Clés API »), créez une nouvelle clé avec l'accès « Checkout » et <strong>sans</strong> « signature des requêtes », puis collez-la dans <strong>« ⚙️ Paiement &amp; Notifications »</strong> sur Saveur Kaolack. L'ancienne clé sera remplacée automatiquement.
                 </div>
             </details>
 
