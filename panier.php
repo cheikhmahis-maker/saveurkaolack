@@ -262,7 +262,7 @@ if (!empty($_SESSION['erreur_commande'])) {
     </div>
     <?php else: ?>
     <!-- PANIER AVEC ARTICLES -->
-    <div class="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
         <!-- Articles -->
         <div class="space-y-3">
             <!-- Info Restaurant -->

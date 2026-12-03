@@ -286,7 +286,7 @@ require_once 'includes/header.php';
         <h2 class="font-display text-xl font-bold text-[hsl(20_30%_14%)]">👤 Mes informations</h2>
         <p class="text-sm text-[hsl(25_15%_42%)] mt-1">Votre téléphone, votre adresse et votre quartier remplissent automatiquement vos prochaines commandes.</p>
 
-        <form method="POST" action="profil_client.php#infos" class="mt-5 grid gap-4 sm:grid-cols-2">
+        <form method="POST" action="profil_client.php#infos" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <?php echo champTokenCSRF(); ?>
             <input type="hidden" name="action" value="modifier_infos">
 

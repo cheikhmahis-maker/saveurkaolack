@@ -222,7 +222,7 @@ $jsonLdRestaurant = array_filter($jsonLdRestaurant, fn($v) => $v !== null);
 
 <!-- Menu -->
 <section class="container mx-auto px-4 max-w-7xl pb-16">
-    <div class="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
         <!-- Plats -->
         <div class="space-y-8">
 

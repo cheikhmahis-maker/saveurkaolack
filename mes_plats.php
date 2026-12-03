@@ -198,7 +198,7 @@ require_once 'includes/header.php';
     <?php endif; ?>
 
     <?php if ($restaurant): ?>
-    <div class="grid gap-6 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <!-- Formulaire d'ajout -->
         <div class="lg:col-span-1">
             <div class="rounded-2xl bg-[hsl(36_50%_98%)] border border-[hsl(30_25%_86%)] p-6 shadow-soft sticky top-4">
@@ -314,7 +314,7 @@ require_once 'includes/header.php';
                         
                         <!-- Formulaire de modification (caché) -->
                         <div id="edit-<?php echo $plat['id']; ?>" class="hidden border-t border-[hsl(30_25%_86%)] bg-gray-50 p-4">
-                            <form method="POST" enctype="multipart/form-data" class="grid gap-4 sm:grid-cols-2">
+                            <form method="POST" enctype="multipart/form-data" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <?php echo champTokenCSRF(); ?>
                                 <input type="hidden" name="action" value="modifier">
                                 <input type="hidden" name="plat_id" value="<?php echo $plat['id']; ?>">

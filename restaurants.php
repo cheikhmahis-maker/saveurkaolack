@@ -108,7 +108,7 @@ require_once 'includes/header.php';
     </div>
     <?php else: ?>
     
-    <div class="grid gap-6 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         <?php foreach ($restaurants as $r):
             // Déterminer si ouvert selon l'heure (utilise la fonction robuste)
             $isOpen = estRestaurantOuvert($r['heure_ouverture'], $r['heure_fermeture']);

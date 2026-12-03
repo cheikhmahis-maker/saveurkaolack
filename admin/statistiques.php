@@ -186,7 +186,7 @@ function graphiqueParJour(array $parJour, string $cle, string $titre, string $un
     $pas = pasGraduation($max);
     $haut = (int) (ceil($max / $pas) * $pas);
     $n = count($parJour);
-    $ecartEtiquettes = max(1, (int) ceil($n / 6));
+    $ecartEtiquettes = max(1, (int) ceil($n / 4));
 
     echo '<div class="sk-graph-zone">';
     for ($g = 0; $g <= $haut; $g += $pas) {
@@ -206,7 +206,8 @@ function graphiqueParJour(array $parJour, string $cle, string $titre, string $un
     echo '<div class="sk-axe-x" aria-hidden="true">';
     $i = 0;
     foreach (array_keys($parJour) as $date) {
-        $afficher = ($i % $ecartEtiquettes === 0) || $i === $n - 1;
+        // une date régulière trop proche de la dernière est sautée : sinon elles se chevauchent sur téléphone
+        $afficher = ($i % $ecartEtiquettes === 0 && $n - 1 - $i >= $ecartEtiquettes) || $i === $n - 1;
         echo '<span>' . ($afficher ? e(jourCourt($date)) : '') . '</span>';
         $i++;
     }
@@ -260,7 +261,7 @@ try {
 .sk-grille { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grille); }
 .sk-grille span { position: absolute; left: -2.25rem; width: 2rem; text-align: right; transform: translateY(-50%); font-size: .7rem; color: var(--texte-2); font-variant-numeric: tabular-nums; }
 .sk-colonnes { position: absolute; inset: 0; display: flex; align-items: stretch; gap: 2px; }
-.sk-col { flex: 1; display: flex; align-items: flex-end; justify-content: center; height: 100%; padding: 0; border: 0; background: transparent; cursor: default; }
+.sk-col { flex: 1; min-width: 0; display: flex; align-items: flex-end; justify-content: center; height: 100%; padding: 0; border: 0; background: transparent; cursor: default; }
 .sk-barre { display: block; width: min(24px, 70%); background: var(--serie); border-radius: 4px 4px 0 0; transition: filter .15s; }
 .sk-col:hover .sk-barre, .sk-col:focus-visible .sk-barre { filter: brightness(1.15); }
 .sk-col:focus-visible { outline: 2px solid var(--texte); outline-offset: 1px; border-radius: 4px; }
@@ -268,7 +269,7 @@ try {
 .sk-bulle strong { display: block; font-size: .95rem; }
 .sk-bulle span { opacity: .8; }
 .sk-axe-x { display: flex; gap: 2px; margin-left: 2.25rem; margin-top: .35rem; }
-.sk-axe-x span { flex: 1; font-size: .7rem; color: var(--texte-2); text-align: center; white-space: nowrap; overflow: visible; }
+.sk-axe-x span { flex: 1; min-width: 0; font-size: .7rem; color: var(--texte-2); text-align: center; white-space: nowrap; overflow: visible; }
 .sk-liste { display: grid; gap: .6rem; }
 .sk-ligne { display: grid; grid-template-columns: minmax(0, 11rem) 1fr auto; align-items: center; gap: .75rem; font-size: .875rem; }
 .sk-nom { color: var(--texte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -278,6 +279,8 @@ try {
 .sk-valeur { color: var(--texte); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2.5rem; text-align: right; }
 .sk-vide { color: var(--texte-2); font-size: .875rem; }
 @media (max-width: 640px) {
+    /* Sur téléphone, les colonnes du graphique se resserrent pour tenir dans l'écran */
+    .sk-colonnes, .sk-axe-x { gap: 1px; }
     .sk-ligne { grid-template-columns: 1fr auto; }
     .sk-piste { grid-column: 1 / -1; grid-row: 2; }
 }
@@ -400,7 +403,7 @@ try {
             </div>
 
             <!-- Par jour : deux graphiques séparés (échelles très différentes) -->
-            <div class="grid gap-6 xl:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 <div class="rounded-2xl bg-white border border-[hsl(30_25%_86%)] p-5 shadow-soft">
                     <?php graphiqueParJour($parJour, 'visiteurs', 'Visiteurs par jour', 'visiteurs'); ?>
                 </div>
@@ -436,7 +439,7 @@ try {
             </details>
 
             <!-- Ce qui intéresse les visiteurs -->
-            <div class="grid gap-6 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <section class="rounded-2xl bg-white border border-[hsl(30_25%_86%)] p-5 shadow-soft">
                     <h2 class="font-semibold text-[hsl(20_30%_14%)]">Restaurants les plus consultés</h2>
                     <p class="text-xs text-[hsl(25_15%_42%)] mb-4">Nombre de visiteurs ayant ouvert la page du restaurant</p>

@@ -244,7 +244,7 @@ require_once 'includes/header.php';
 
     <?php if ($restaurant): ?>
     <!-- Statistiques -->
-    <div class="mb-8 grid gap-4 sm:grid-cols-3">
+    <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div class="rounded-2xl bg-gradient-warm p-6 text-white shadow-warm">
             <div class="text-3xl font-bold"><?php echo $total_commandes; ?></div>
             <div class="text-sm opacity-90">Commandes totales</div>
@@ -415,7 +415,7 @@ require_once 'includes/header.php';
     </div>
     
     <!-- Actions rapides -->
-    <div class="mt-8 grid gap-4 sm:grid-cols-3">
+    <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <a href="restaurant.php?id=<?php echo $restaurant['id']; ?>" class="flex items-center gap-3 rounded-2xl bg-[hsl(36_50%_98%)] border border-[hsl(30_25%_86%)] p-4 hover:border-[hsl(14_72%_46%)]/30 transition-colors">
             <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(14_72%_46%)]/10 text-[hsl(14_72%_46%)]">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

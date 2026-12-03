@@ -105,7 +105,7 @@ require_once 'includes/header.php';
 </section>
 
 <section class="container mx-auto px-4 max-w-7xl py-16">
-    <div class="grid gap-6 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         <?php foreach ($benefits as $b): ?>
         <div class="rounded-3xl border border-[hsl(30_25%_86%)]/60 bg-[hsl(36_50%_98%)] p-6 transition-shadow hover:shadow-soft">
             <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-warm shadow-warm">
@@ -164,7 +164,7 @@ require_once 'includes/header.php';
             <div class="hidden" aria-hidden="true">
                 <label>Ne pas remplir ce champ <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label>
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label for="resto" class="block text-sm font-medium text-[hsl(20_30%_14%)]">Nom du restaurant</label>
                     <input type="text" id="resto" name="resto" required class="mt-1.5 h-11 w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20" placeholder="Chez Aïda">
@@ -182,7 +182,7 @@ require_once 'includes/header.php';
                     <input type="email" id="email" name="email" required class="mt-1.5 h-11 w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20" placeholder="contact@resto.sn">
                 </div>
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                     <label for="quartier" class="block text-sm font-medium text-[hsl(20_30%_14%)]">Quartier</label>
                     <input type="text" id="quartier" name="quartier" required class="mt-1.5 h-11 w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20" placeholder="Médina">

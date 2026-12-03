@@ -127,7 +127,7 @@ require_once 'includes/header.php';
     <?php unset($_SESSION['erreur_commande']); ?>
     <?php endif; ?>
 
-    <div class="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
         <!-- Formulaire de commande -->
         <div class="space-y-6">
             <!-- ═══════════════════════════════════════════════════════ -->

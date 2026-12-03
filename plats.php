@@ -78,7 +78,7 @@ require_once 'includes/header.php';
 </section>
 
 <section class="container mx-auto px-4 max-w-7xl py-12">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <?php foreach ($dishes as $d): ?>
         <div class="group flex overflow-hidden rounded-2xl border border-[hsl(30_25%_86%)]/60 bg-[hsl(36_50%_98%)] transition-all hover:-translate-y-0.5 hover:shadow-warm">
             <div class="relative h-32 w-32 shrink-0 overflow-hidden">

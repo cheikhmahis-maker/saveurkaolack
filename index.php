@@ -75,7 +75,7 @@ require_once 'includes/header.php';
 
 <!-- HERO -->
 <section class="relative overflow-hidden">
-    <div class="container mx-auto px-4 max-w-7xl grid gap-10 py-12 md:grid-cols-2 md:items-center md:py-20">
+    <div class="container mx-auto px-4 max-w-7xl grid grid-cols-1 gap-10 py-12 md:grid-cols-2 md:items-center md:py-20">
         <div class="space-y-6">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-[hsl(36_78%_92%)] text-[hsl(20_40%_18%)] rounded-full text-sm font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-[hsl(14_72%_46%)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -259,7 +259,7 @@ require_once 'includes/header.php';
         </div>
 
         <?php if (!empty($restaurants_populaires)): ?>
-        <div class="grid gap-6 md:grid-cols-3">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
             <?php foreach ($restaurants_populaires as $r):
                 $isOpen = estRestaurantOuvert($r['heure_ouverture'], $r['heure_fermeture']);
             ?>
@@ -336,18 +336,18 @@ require_once 'includes/header.php';
     </div>
 
     <?php if (!empty($plats_populaires)): ?>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <?php foreach ($plats_populaires as $p): ?>
         <a href="<?php echo BASE_URL; ?>restaurant.php?id=<?php echo $p['restaurant_id']; ?>" class="group flex gap-4 rounded-2xl border border-[hsl(30_25%_86%)]/60 bg-[hsl(36_50%_98%)] p-3 transition-all hover:-translate-y-1 hover:shadow-warm hover:border-[hsl(14_72%_46%)]/30">
             <div class="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
                 <?php echo afficherImagePlat($p['photo'] ?? null, $p['nom'], 'h-full w-full object-cover transition-transform group-hover:scale-105'); ?>
             </div>
-            <div class="flex flex-1 flex-col justify-between py-1">
+            <div class="flex min-w-0 flex-1 flex-col justify-between py-1">
                 <div>
                     <div class="font-display text-base font-bold text-[hsl(20_30%_14%)] line-clamp-1"><?php echo htmlspecialchars($p['nom']); ?></div>
                     <div class="text-xs text-[hsl(25_15%_42%)]"><?php echo htmlspecialchars($p['restaurant_nom']); ?></div>
                 </div>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <div class="font-display text-lg font-bold text-[hsl(14_72%_46%)]"><?php echo number_format($p['prix'], 0, ',', ' '); ?> F</div>
                     <span class="inline-flex items-center gap-1 rounded-full bg-[hsl(14_72%_46%)]/10 px-2 py-1 text-xs font-medium text-[hsl(14_72%_46%)]">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -379,7 +379,7 @@ require_once 'includes/header.php';
         <h2 class="font-display text-3xl font-bold text-[hsl(20_30%_14%)] md:text-4xl">Trois étapes pour manger</h2>
     </div>
 
-    <div class="grid gap-6 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         <?php
         $etapes = [
             ['n' => '01', 'icon' => 'search', 'title' => 'Choisissez', 'text' => 'Parcourez les restaurants ouverts près de vous et composez votre panier.'],
@@ -418,7 +418,7 @@ require_once 'includes/header.php';
     <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-warm p-8 shadow-warm md:p-14">
         <div class="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[hsl(38_60%_97%)]/10 blur-2xl"></div>
         <div class="absolute -bottom-20 -left-10 h-72 w-72 rounded-full bg-[hsl(38_92%_52%)]/20 blur-3xl"></div>
-        <div class="relative grid gap-8 md:grid-cols-2 md:items-center">
+        <div class="relative grid grid-cols-1 gap-8 md:grid-cols-2 md:items-center">
             <div class="text-[hsl(38_60%_97%)]">
                 <span class="inline-flex items-center gap-1.5 mb-4 px-3 py-1 bg-[hsl(38_60%_97%)]/15 text-[hsl(38_60%_97%)] rounded-full text-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

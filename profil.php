@@ -149,7 +149,7 @@ require_once 'includes/header.php';
             <?php echo champTokenCSRF(); ?>
             
             <!-- Photos -->
-            <div class="grid gap-6 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <!-- Photo bannière -->
                 <div>
                     <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-2">Photo de bannière</label>
@@ -197,7 +197,7 @@ require_once 'includes/header.php';
             <div class="border-t border-[hsl(30_25%_86%)] pt-6">
                 <h2 class="font-display text-xl font-bold text-[hsl(20_30%_14%)] mb-4">Informations générales</h2>
                 
-                <div class="grid gap-4 md:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">Nom du restaurant *</label>
                         <input type="text" name="nom" value="<?php echo htmlspecialchars($restaurant['nom']); ?>" required class="w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 focus:border-[hsl(14_72%_46%)] focus:outline-none">
@@ -234,7 +234,7 @@ require_once 'includes/header.php';
             <div class="border-t border-[hsl(30_25%_86%)] pt-6">
                 <h2 class="font-display text-xl font-bold text-[hsl(20_30%_14%)] mb-4">Horaires d'ouverture</h2>
                 
-                <div class="grid gap-4 md:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">Ouverture</label>
                         <input type="time" name="heure_ouverture" value="<?php echo $restaurant['heure_ouverture'] ?? '08:00'; ?>" class="w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 focus:border-[hsl(14_72%_46%)] focus:outline-none">
@@ -252,7 +252,7 @@ require_once 'includes/header.php';
                 <h2 class="font-display text-xl font-bold text-[hsl(20_30%_14%)] mb-4">Paramètres de commande</h2>
                 <p class="text-xs text-[hsl(25_15%_42%)] mb-4">🚴 Les frais de livraison ne sont plus gérés sur le site : convenez-en directement avec vos clients.</p>
 
-                <div class="grid gap-4 md:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">Commande minimum (FCFA)</label>
                         <input type="number" name="commande_minimum" value="<?php echo $restaurant['commande_minimum'] ?? 3000; ?>" min="0" class="w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 focus:border-[hsl(14_72%_46%)] focus:outline-none">

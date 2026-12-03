@@ -212,7 +212,7 @@ require_once 'includes/header.php';
             </div>
             
             <!-- INFORMATIONS CLIENT COMPLÈTES -->
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <!-- Colonne Client -->
                 <div class="space-y-2">
                     <div class="text-sm font-medium text-[hsl(14_72%_46%)]">📋 Informations client</div>

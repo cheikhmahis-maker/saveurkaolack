@@ -1,6 +1,6 @@
     <?php $waLien = lienWhatsApp(); // conversation WhatsApp avec le numéro du site ?>
     <footer class="border-t border-[hsl(30_25%_86%)]/60 bg-[hsl(36_78%_92%)]/30">
-        <div class="container mx-auto px-4 max-w-7xl grid gap-8 py-12 md:grid-cols-4">
+        <div class="container mx-auto px-4 max-w-7xl grid grid-cols-1 gap-8 py-12 md:grid-cols-4">
             <div>
                 <div class="flex items-center gap-2">
                     <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-warm">
@@ -34,7 +34,8 @@
                 <ul class="space-y-2 text-sm text-[hsl(25_15%_42%)]">
                     <li>Kaolack, Sénégal</li>
                     <li><a href="tel:<?php echo htmlspecialchars(formatTelLien(SITE_TEL)); ?>" class="hover:text-[hsl(20_30%_14%)] transition-colors"><?php echo htmlspecialchars(SITE_TEL); ?></a></li>
-                    <li><a href="mailto:<?php echo htmlspecialchars(SITE_EMAIL); ?>" class="hover:text-[hsl(20_30%_14%)] transition-colors"><?php echo htmlspecialchars(SITE_EMAIL); ?></a></li>
+                    <?php // sur tablette la colonne est étroite : l'adresse peut passer à la ligne avant le « @ » ?>
+                    <li><a href="mailto:<?php echo htmlspecialchars(SITE_EMAIL); ?>" class="break-words hover:text-[hsl(20_30%_14%)] transition-colors"><?php echo str_replace('@', '<wbr>@', htmlspecialchars(SITE_EMAIL)); ?></a></li>
                     <li><a href="<?php echo htmlspecialchars($waLien); ?>" target="_blank" rel="noopener" class="hover:text-[hsl(20_30%_14%)] transition-colors">Écrire sur WhatsApp</a></li>
                 </ul>
             </div>
