@@ -4,6 +4,7 @@
  */
 
 require_once 'includes/config.php';
+require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 
 // Démarrer la session
@@ -30,6 +31,16 @@ $pageNoIndex = true;
 // Récupérer le statut de l'email
 $email_envoye = $_SESSION['email_confirmation_envoye'] ?? false;
 $email_client = $_SESSION['email_client'] ?? '';
+
+// Le bouton « Annuler ma commande » n'est proposé que tant que le restaurant ne l'a pas validée
+$peut_annuler = false;
+try {
+    $stmt = getDB()->prepare("SELECT statut FROM commandes WHERE numero_tracking = ? LIMIT 1");
+    $stmt->execute([$numero_tracking]);
+    $peut_annuler = $stmt->fetchColumn() === 'en_attente';
+} catch (PDOException $e) {
+    // Non bloquant : sans le statut, le client peut toujours annuler depuis la page de suivi
+}
 
 require_once 'includes/header.php';
 ?>
@@ -133,18 +144,30 @@ require_once 'includes/header.php';
             </ol>
         </div>
 
-        <!-- Information annulation -->
+        <!-- Annulation (tant que le restaurant n'a pas validé) : traitée par la page de suivi -->
+        <?php if ($peut_annuler): ?>
         <div class="rounded-2xl border border-orange-200 bg-orange-50 p-4 mb-8">
             <div class="flex items-start gap-3">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <div class="text-left">
-                    <p class="text-sm font-medium text-orange-800">Vous pouvez annuler votre commande</p>
-                    <p class="text-xs text-orange-600 mt-1">Tant que votre commande est <strong>"En attente"</strong>, vous pouvez l'annuler depuis la page de suivi. Une fois que le restaurant commence la préparation, l'annulation n'est plus possible.</p>
+                <div class="flex-1 text-left">
+                    <p class="text-sm font-medium text-orange-800">Vous pouvez encore annuler votre commande</p>
+                    <p class="text-xs text-orange-600 mt-1">Tant que le restaurant ne l'a pas validée. Ensuite, l'annulation n'est plus possible.</p>
+                    <form method="post" action="suivi.php?token=<?php echo urlencode($numero_tracking); ?>" class="mt-3" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?');">
+                        <?php echo champTokenCSRF(); ?>
+                        <input type="hidden" name="annuler_commande" value="1">
+                        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            Annuler ma commande
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- Boutons d'action -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center">

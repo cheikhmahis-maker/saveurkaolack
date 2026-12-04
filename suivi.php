@@ -11,6 +11,7 @@ require_once 'includes/config.php';
 require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 require_once 'includes/geo.php';
+require_once 'includes/notifications.php';
 
 $pageTitle = 'Suivi de commande';
 $pageNoIndex = true;
@@ -86,11 +87,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['annuler_commande']) &
         $commande_check = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($commande_check && $commande_check['statut'] === 'en_attente') {
-            $stmt = $pdo->prepare("UPDATE commandes SET statut = 'annulee' WHERE numero_tracking = ? AND statut = 'en_attente'");
-            $stmt->execute([strtoupper($token)]);
+            $stmt = $pdo->prepare("UPDATE commandes SET statut = 'annulee', raison_annulation = ? WHERE numero_tracking = ? AND statut = 'en_attente'");
+            $stmt->execute([RAISON_ANNULATION_CLIENT, strtoupper($token)]);
 
             if ($stmt->rowCount() > 0) {
-                $message = "Votre commande a été annulée avec succès.";
+                // Prévenir le restaurant tout de suite, pour qu'il ne prépare pas la commande
+                notifierRestaurantAnnulationClient($pdo, strtoupper($token));
+                $message = "Votre commande a été annulée avec succès. Le restaurant a été prévenu.";
                 // Recharger les donnees de la commande
                 $stmt = $pdo->prepare("
                     SELECT c.*, r.nom as restaurant_nom, r.telephone as restaurant_telephone
@@ -298,7 +301,7 @@ require_once 'includes/header.php';
                         <div class="font-semibold text-[hsl(20_30%_14%)]"><?php echo $s['label']; ?></div>
                         <div class="text-xs text-[hsl(25_15%_42%)]">
                             <?php 
-                            if (isset($s['cancelled'])) echo 'Contactez le restaurant';
+                            if (isset($s['cancelled'])) echo ($commande['raison_annulation'] ?? '') === RAISON_ANNULATION_CLIENT ? 'Annulée à votre demande' : 'Contactez le restaurant';
                             elseif ($s['done']) echo 'Terminé';
                             else echo 'En attente';
                             ?>
@@ -313,15 +316,20 @@ require_once 'includes/header.php';
             </div>
 
             <?php if ($commande['statut'] === 'annulee' && !empty($commande['raison_annulation'])): ?>
-            <!-- Raison d'annulation par le restaurant -->
+            <!-- Raison d'annulation (par le client lui-même ou par le restaurant) -->
             <div class="rounded-2xl border border-red-200 bg-red-50 p-4">
                 <div class="flex items-start gap-3">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <div>
+                        <?php if ($commande['raison_annulation'] === RAISON_ANNULATION_CLIENT): ?>
+                        <p class="text-sm font-medium text-red-800">Vous avez annulé cette commande</p>
+                        <p class="text-xs text-red-600 mt-1">Le restaurant a été prévenu.</p>
+                        <?php else: ?>
                         <p class="text-sm font-medium text-red-800">Commande annulée par le restaurant</p>
                         <p class="text-xs text-red-600 mt-1">Raison : <?php echo htmlspecialchars($commande['raison_annulation']); ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

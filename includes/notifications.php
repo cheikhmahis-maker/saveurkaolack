@@ -580,6 +580,107 @@ function notifierClientStatut(PDO $pdo, int $commandeId, string $statut, string 
     ];
 }
 
+/** Raison enregistrée quand le client annule lui-même sa commande (page de suivi). */
+const RAISON_ANNULATION_CLIENT = 'Annulée par le client';
+
+/**
+ * Prévient le restaurant qu'un client vient d'annuler sa commande, pour qu'il ne la prépare
+ * pas : email, notification téléphone et Telegram (selon ce que le restaurant a activé).
+ * Ne bloque jamais : une erreur d'envoi est seulement notée dans les logs.
+ */
+function notifierRestaurantAnnulationClient(PDO $pdo, string $numeroTracking): void {
+    try {
+        $stmt = $pdo->prepare("SELECT id, numero_tracking, total, client_info, restaurant_id FROM commandes WHERE numero_tracking = ? LIMIT 1");
+        $stmt->execute([$numeroTracking]);
+        $commande = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$commande) {
+            return;
+        }
+        $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE id = ? LIMIT 1");
+        $stmt->execute([$commande['restaurant_id']]);
+        $restaurant = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$restaurant) {
+            return;
+        }
+        $stmt = $pdo->prepare("
+            SELECT cd.quantite, COALESCE(p.nom, 'Plat retiré du menu') AS nom
+            FROM commande_details cd
+            LEFT JOIN plats p ON p.id = cd.plat_id
+            WHERE cd.commande_id = ?
+            ORDER BY cd.id
+        ");
+        $stmt->execute([$commande['id']]);
+        $plats = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        error_log("Alerte annulation client {$numeroTracking} : " . $e->getMessage());
+        return;
+    }
+
+    $h      = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+    $numero = (string) $commande['numero_tracking'];
+    $info   = json_decode($commande['client_info'] ?? '{}', true) ?: [];
+    $client = trim((string) ($info['prenom'] ?? '')) ?: 'Le client';
+    $total  = number_format((float) $commande['total'], 0, ',', ' ');
+    $resto  = (string) ($restaurant['nom'] ?? 'Restaurant');
+
+    $lignes_html  = '';
+    $lignes_texte = '';
+    foreach ($plats as $plat) {
+        $lignes_html  .= '<li>' . (int) $plat['quantite'] . ' × ' . $h($plat['nom']) . '</li>';
+        $lignes_texte .= '- ' . (int) $plat['quantite'] . ' x ' . $plat['nom'] . "\n";
+    }
+
+    // Email au restaurant
+    $email = (string) ($restaurant['email'] ?? '');
+    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $sujet = "❌ Commande #{$numero} annulée par le client — ne la préparez pas";
+        $html  = '<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0;padding:0;background:#f9f5f0;">
+<div style="max-width:600px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e8d5c4;">
+    <div style="background:#c0392b;padding:20px 24px;">
+        <h2 style="margin:0;color:#fff;font-size:22px;">❌ Commande annulée par le client</h2>
+        <p style="margin:4px 0 0;color:#fff;opacity:.85;font-size:14px;">#' . $h($numero) . ' — ' . $h($resto) . '</p>
+    </div>
+    <div style="padding:24px;">
+        <p style="font-size:16px;margin-top:0;"><strong>' . $h($client) . '</strong> a annulé sa commande avant que vous la validiez. <strong>Ne la préparez pas.</strong></p>
+        <ul style="margin:0 0 12px;padding-left:20px;">' . $lignes_html . '</ul>
+        <p style="margin:0;color:#555;">Total : ' . $h($total) . ' FCFA</p>
+        <div style="text-align:center;margin:28px 0 0;">
+            <a href="' . $h(BASE_URL . 'commandes.php') . '" style="background:#c0392b;color:#fff;padding:12px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Voir mes commandes</a>
+        </div>
+    </div>
+    <div style="padding:12px 24px;background:#f9f5f0;border-top:1px solid #f0e8df;text-align:center;font-size:12px;color:#aaa;">
+        Saveur Kaolack — Notification automatique
+    </div>
+</div>
+</body>
+</html>';
+        try {
+            $mail = creerMailer(); // réglages d'envoi communs (fonctions.php)
+            if ($mail) {
+                $mail->addAddress($email, $resto);
+                $mail->Subject = $sujet;
+                $mail->Body    = $html;
+                $mail->AltBody = "$client a annulé sa commande #$numero avant que vous la validiez. Ne la préparez pas.\n\n{$lignes_texte}Total : $total FCFA\n\n" . BASE_URL . 'commandes.php';
+                $mail->send();
+            }
+        } catch (Exception $e) {
+            error_log("Email annulation client {$numero} : " . $e->getMessage());
+        }
+    }
+
+    // Notification sur le téléphone du restaurant (s'il l'a activée)
+    envoyerNotificationPush($restaurant, '❌ Commande annulée', "#{$numero} — annulée par le client, ne la préparez pas");
+
+    // Telegram (si le restaurant l'a configuré)
+    if (!empty($restaurant['telegram_chat_id'])) {
+        envoyerNotificationTelegram('', (string) $restaurant['telegram_chat_id'],
+            "❌ <b>Commande #" . $h($numero) . " annulée par le client</b>\n" . $h($client) . " — " . $h($total) . " FCFA\nNe la préparez pas.");
+    }
+}
+
 /**
  * Ajoute la colonne fcm_token à la table restaurants si absente
  * (jeton d'appareil pour les notifications push navigateur/mobile)
