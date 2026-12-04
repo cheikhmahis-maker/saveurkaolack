@@ -36,12 +36,13 @@ try {
     
     // Restaurants populaires (top 3 par note)
     $stmt = $pdo->query("
-        SELECT r.*, c.nom as categorie_nom, c.icone 
+        SELECT r.*, c.nom as categorie_nom, c.icone, av.note_reelle, av.nb_avis_reels
         FROM restaurants r
         LEFT JOIN categories c ON r.categorie_id = c.id
+        " . jointureAvisReels() . "
         WHERE r.statut = 'actif'
           AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
-        ORDER BY r.note_moyenne DESC
+        ORDER BY COALESCE(av.note_reelle, 0) DESC, r.nom
         LIMIT 3
     ");
     $restaurants_populaires = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -280,12 +281,14 @@ require_once 'includes/header.php';
                         <span class="h-1.5 w-1.5 rounded-full <?php echo $isOpen ? 'bg-[hsl(38_60%_97%)]' : 'bg-[hsl(25_15%_42%)]'; ?>"></span>
                         <?php echo $isOpen ? 'Ouvert' : 'Fermé'; ?>
                     </span>
+                    <?php if ((int) $r['nb_avis_reels'] > 0): ?>
                     <div class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[hsl(38_44%_96%)]/95 px-2.5 py-1 text-xs font-bold text-[hsl(20_30%_14%)] shadow-soft">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 fill-[hsl(38_92%_52%)] text-[hsl(38_92%_52%)]" viewBox="0 0 24 24" stroke="none">
                             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                         </svg>
-                        <?php echo number_format($r['note_moyenne'], 1); ?> (<?php echo $r['nb_avis']; ?>)
+                        <?php echo number_format((float) $r['note_reelle'], 1); ?> (<?php echo (int) $r['nb_avis_reels']; ?>)
                     </div>
+                    <?php endif; ?>
                     <div class="absolute bottom-4 left-4 right-4 text-[hsl(38_60%_97%)]">
                         <div class="font-display text-xl font-bold"><?php echo htmlspecialchars($r['nom']); ?></div>
                         <div class="text-sm opacity-90"><?php echo htmlspecialchars($r['categorie_nom'] ?? 'Restaurant'); ?> • <?php echo htmlspecialchars($r['quartier']); ?></div>

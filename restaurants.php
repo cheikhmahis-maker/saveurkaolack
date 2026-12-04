@@ -41,11 +41,12 @@ try {
         $params[':cat'] = $cat;
     }
     
-    $sql = "SELECT r.*, c.nom as categorie_nom, c.icone 
-            FROM restaurants r 
-            LEFT JOIN categories c ON r.categorie_id = c.id 
-            WHERE " . implode(' AND ', $where) . " 
-            ORDER BY r.est_nouveau DESC, r.note_moyenne DESC, r.nom";
+    $sql = "SELECT r.*, c.nom as categorie_nom, c.icone, av.note_reelle, av.nb_avis_reels
+            FROM restaurants r
+            LEFT JOIN categories c ON r.categorie_id = c.id
+            " . jointureAvisReels() . "
+            WHERE " . implode(' AND ', $where) . "
+            ORDER BY r.est_nouveau DESC, COALESCE(av.note_reelle, 0) DESC, r.nom";
     
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
@@ -142,13 +143,15 @@ require_once 'includes/header.php';
                     <?php echo $isOpen ? 'Ouvert' : 'Fermé'; ?>
                 </span>
                 
-                <!-- Note -->
+                <!-- Note (seulement s'il existe de vrais avis approuvés) -->
+                <?php if ((int) $r['nb_avis_reels'] > 0): ?>
                 <div class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-[hsl(38_44%_96%)]/95 px-2.5 py-1 text-xs font-bold text-[hsl(20_30%_14%)] shadow-soft">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 fill-[hsl(38_92%_52%)] text-[hsl(38_92%_52%)]" viewBox="0 0 24 24" stroke="none">
                         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                     </svg>
-                    <?php echo number_format($r['note_moyenne'], 1); ?> (<?php echo $r['nb_avis']; ?>)
+                    <?php echo number_format((float) $r['note_reelle'], 1); ?> (<?php echo (int) $r['nb_avis_reels']; ?>)
                 </div>
+                <?php endif; ?>
                 
                 <div class="absolute bottom-4 left-4 right-4 text-[hsl(38_60%_97%)]">
                     <div class="font-display text-xl font-bold"><?php echo htmlspecialchars($r['nom']); ?></div>

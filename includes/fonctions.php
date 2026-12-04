@@ -379,6 +379,22 @@ function alerte(string $type, string $message): string {
 }
 
 /**
+ * Jointure SQL qui ajoute à une requête sur `restaurants r` sa note RÉELLE :
+ * note_reelle (moyenne, NULL sans avis) et nb_avis_reels (NULL sans avis),
+ * calculés uniquement sur les avis clients approuvés.
+ * Ne jamais afficher les colonnes restaurants.note_moyenne / nb_avis : elles contiennent
+ * encore des valeurs de démonstration inventées (ex. 4.8 et 203 avis sans aucun vrai avis).
+ */
+function jointureAvisReels(): string {
+    return "LEFT JOIN (
+                SELECT restaurant_id, ROUND(AVG(note), 1) AS note_reelle, COUNT(*) AS nb_avis_reels
+                FROM avis
+                WHERE statut = 'approuve'
+                GROUP BY restaurant_id
+            ) av ON av.restaurant_id = r.id";
+}
+
+/**
  * Vérifie si un restaurant est ouvert selon ses horaires
  * 
  * @param string $heureOuverture Heure d'ouverture (format HH:MM)

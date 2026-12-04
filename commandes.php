@@ -123,8 +123,26 @@ try {
             }
         }
         $cmd['telephone_whatsapp'] = $tel_whatsapp;
+        $cmd['details'] = [];
     }
     unset($cmd); // Casser la référence
+
+    // Plats de chaque commande, en une seule requête (affichés pour savoir quoi préparer)
+    if (!empty($commandes)) {
+        $index_par_id = array_flip(array_column($commandes, 'id'));
+        $placeholders = implode(',', array_fill(0, count($index_par_id), '?'));
+        $stmt = $pdo->prepare("
+            SELECT cd.commande_id, cd.quantite, cd.prix_unitaire, COALESCE(p.nom, 'Plat retiré du menu') AS plat_nom
+            FROM commande_details cd
+            LEFT JOIN plats p ON cd.plat_id = p.id
+            WHERE cd.commande_id IN ($placeholders)
+            ORDER BY cd.id
+        ");
+        $stmt->execute(array_keys($index_par_id));
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $detail) {
+            $commandes[$index_par_id[$detail['commande_id']]]['details'][] = $detail;
+        }
+    }
     
 } catch (PDOException $e) {
     $erreur = messageErreurBDD($e, 'commandes.php');
@@ -239,13 +257,7 @@ require_once 'includes/header.php';
                         
                         <!-- Bouton WhatsApp -->
                         <?php if (!empty($cmd['telephone_whatsapp'])):
-                            // Récupérer les détails de la commande
-                            $stmt_details = $pdo->prepare("SELECT cd.*, p.nom as plat_nom, p.prix 
-                                                          FROM commande_details cd 
-                                                          JOIN plats p ON cd.plat_id = p.id 
-                                                          WHERE cd.commande_id = ?");
-                            $stmt_details->execute([$cmd['id']]);
-                            $details_commande = $stmt_details->fetchAll(PDO::FETCH_ASSOC);
+                            $details_commande = $cmd['details'];
 
                             // Récupérer le nom du restaurant
                             $restaurant_nom = $restaurant['nom'] ?? 'Saveur Kaolack';
@@ -351,8 +363,22 @@ require_once 'includes/header.php';
                     <?php endif; ?>
                 </div>
                 
-                <!-- Colonne Total -->
+                <!-- Colonne Plats + Total -->
                 <div>
+                    <?php if (!empty($cmd['details'])): ?>
+                    <div class="text-sm font-medium text-[hsl(14_72%_46%)] mb-2">🛒 Plats commandés</div>
+                    <ul class="mb-3 space-y-1.5">
+                        <?php foreach ($cmd['details'] as $detail): ?>
+                        <li class="flex items-baseline justify-between gap-3 text-sm">
+                            <span class="min-w-0 break-words text-[hsl(20_30%_14%)]">
+                                <span class="font-bold"><?php echo (int) $detail['quantite']; ?> ×</span>
+                                <?php echo htmlspecialchars($detail['plat_nom']); ?>
+                            </span>
+                            <span class="shrink-0 text-[hsl(25_15%_42%)]"><?php echo number_format($detail['quantite'] * $detail['prix_unitaire'], 0, ',', ' '); ?> F</span>
+                        </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <?php endif; ?>
                     <div class="text-sm text-[hsl(25_15%_42%)]">Total commande</div>
                     <div class="font-display text-xl font-bold text-[hsl(14_72%_46%)]"><?php echo number_format($cmd['total'], 0, ',', ' '); ?> F</div>
                     <div class="mt-1 text-xs text-[hsl(25_15%_42%)]">

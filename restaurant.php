@@ -131,11 +131,12 @@ $jsonLdRestaurant = [
         'closes'   => substr($restaurant['heure_fermeture'], 0, 5),
     ],
 ];
-if ((float) $restaurant['nb_avis'] > 0) {
+// Note envoyée à Google : uniquement les vrais avis approuvés (jamais restaurants.note_moyenne / nb_avis)
+if ($nb_avis > 0) {
     $jsonLdRestaurant['aggregateRating'] = [
         '@type'       => 'AggregateRating',
-        'ratingValue' => (string) $restaurant['note_moyenne'],
-        'reviewCount' => (string) $restaurant['nb_avis'],
+        'ratingValue' => number_format($note_moy, 1, '.', ''),
+        'reviewCount' => (string) $nb_avis,
     ];
 }
 $jsonLdRestaurant = array_filter($jsonLdRestaurant, fn($v) => $v !== null);
