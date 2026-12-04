@@ -20,6 +20,15 @@ if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
 
 $commandes = []; // initialisé ici : en cas d'erreur BDD, la page affiche le message au lieu de planter
 
+// Raisons d'annulation proposées au restaurant (montrées au client dans l'email et sur la page de suivi).
+// « Produit indisponible » est aussi celle du bouton « Refuser » d'une commande en attente.
+$raisons_annulation = [
+    'Client injoignable',
+    'Adresse de livraison introuvable',
+    'Annulation demandée par le client',
+    'Produit indisponible',
+];
+
 try {
     $pdo = getDB();
 
@@ -44,8 +53,10 @@ try {
         $statuts_valides = ['en_attente', 'en_preparation', 'en_route', 'livree', 'annulee'];
         $nouveau_statut = in_array($_POST['nouveau_statut'], $statuts_valides) ? $_POST['nouveau_statut'] : 'en_attente';
 
-        // Si annulation, sauvegarder la raison si fournie
-        $raison_annulation = isset($_POST['raison_annulation']) ? trim($_POST['raison_annulation']) : null;
+        // Si annulation, sauvegarder la raison si c'est l'une de la liste (« Autre raison » = sans précision)
+        $raison_annulation = in_array($_POST['raison_annulation'] ?? '', $raisons_annulation, true)
+            ? $_POST['raison_annulation']
+            : null;
 
         // Statut actuel (vérifie aussi que la commande appartient bien à ce restaurant)
         $stmt = $pdo->prepare("SELECT statut FROM commandes WHERE id = ? AND restaurant_id = ?");
@@ -438,7 +449,33 @@ require_once 'includes/header.php';
                     </select>
                     <button type="submit" class="text-sm bg-[hsl(14_72%_46%)] text-white px-3 py-1 rounded-lg hover:bg-[hsl(14_72%_40%)] transition-colors">Mettre à jour</button>
                 </form>
-                
+
+                <!-- Annuler une commande déjà validée (client injoignable, adresse introuvable…) :
+                     replié pour éviter un appui par erreur ; le client est prévenu par email -->
+                <details class="mt-3">
+                    <summary class="cursor-pointer text-sm font-medium text-red-600 hover:underline">Annuler la commande</summary>
+                    <?php
+                    $message_confirmation = 'Annuler cette commande ? Le client sera prévenu par email.';
+                    if (($cmd['mode_paiement'] ?? '') === 'wave') {
+                        $message_confirmation .= ' Elle a été payée par Wave : vous devrez rembourser le client.';
+                    }
+                    ?>
+                    <form method="POST" class="mt-2 flex flex-wrap items-center gap-2" onsubmit="return confirm(<?php echo htmlspecialchars(json_encode($message_confirmation), ENT_QUOTES); ?>);">
+                        <?php echo champTokenCSRF(); ?>
+                        <input type="hidden" name="commande_id" value="<?php echo $cmd['id']; ?>">
+                        <input type="hidden" name="nouveau_statut" value="annulee">
+                        <label for="raison-<?php echo $cmd['id']; ?>" class="text-sm text-[hsl(25_15%_42%)]">Raison :</label>
+                        <select name="raison_annulation" id="raison-<?php echo $cmd['id']; ?>" required class="text-sm rounded-lg border border-[hsl(30_25%_86%)] px-2 py-1 bg-white">
+                            <option value="">Choisir…</option>
+                            <?php foreach ($raisons_annulation as $raison): ?>
+                            <option value="<?php echo htmlspecialchars($raison); ?>"><?php echo htmlspecialchars($raison); ?></option>
+                            <?php endforeach; ?>
+                            <option value="autre">Autre raison</option>
+                        </select>
+                        <button type="submit" class="text-sm bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition-colors">Confirmer l'annulation</button>
+                    </form>
+                </details>
+
             <?php elseif ($cmd['statut'] === 'annulee'): ?>
                 <!-- Commande annulee : afficher la raison si existe -->
                 <div class="mt-3 pt-3 border-t border-red-200">
