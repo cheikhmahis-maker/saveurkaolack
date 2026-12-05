@@ -37,7 +37,7 @@ require_once 'includes/header.php';
         <h2>1. Qui est responsable de vos données</h2>
         <p>
             Vos données sont gérées par <?php echo infoLegale(LEGAL_EDITEUR); ?>, éditeur de Saveur Kaolack
-            (coordonnées complètes dans les <a href="<?php echo BASE_URL; ?>mentions_legales.php">mentions légales</a>),
+            (coordonnées complètes dans les <a href="<?php echo BASE_URL; ?>mentions_legales">mentions légales</a>),
             dans le respect de la loi n° 2008-12 du 25 janvier 2008 sur la protection des données à caractère personnel.
         </p>
         <p>Déclaration auprès de la Commission de Protection des Données Personnelles (CDP) : <?php echo infoLegale(LEGAL_RECEPISSE_CDP); ?></p>
@@ -71,7 +71,7 @@ require_once 'includes/header.php';
             <li><strong>L'équipe Saveur Kaolack,</strong> pour gérer le service.</li>
             <li><strong>Nos prestataires techniques,</strong> uniquement pour faire fonctionner le site :
                 <ul>
-                    <li>notre hébergeur (voir les <a href="<?php echo BASE_URL; ?>mentions_legales.php">mentions légales</a>) ;</li>
+                    <li>notre hébergeur (voir les <a href="<?php echo BASE_URL; ?>mentions_legales">mentions légales</a>) ;</li>
                     <li>Google : Gmail pour l'envoi des emails, Firebase pour les notifications envoyées aux restaurants, et l'affichage des polices d'écriture du site ;</li>
                     <li>Telegram, pour prévenir les restaurants qui l'utilisent : le message contient votre prénom, votre téléphone, votre adresse et votre commande ;</li>
                     <li>Wave, si vous payez par Wave : il reçoit le montant et le numéro de commande, et vous saisissez vos informations de paiement directement chez lui ;</li>

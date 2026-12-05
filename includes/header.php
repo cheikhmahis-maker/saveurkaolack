@@ -5,8 +5,9 @@
  */
 
 // Déterminer la page active
-$currentPage = basename($_SERVER['PHP_SELF'], '.php');
-$currentPath = $_SERVER['PHP_SELF'];
+// (nom du vrai fichier : la page peut avoir été ouverte par son adresse propre, ex. /restaurant/beckaye)
+$currentPage = basename(fichierPageActuelle(), '.php');
+$currentPath = (string) ($_SERVER['SCRIPT_FILENAME'] ?? $_SERVER['PHP_SELF'] ?? '');
 if ($currentPage == 'index') $currentPage = '/';
 
 // Détecter si on est sur une page dashboard (restaurant ou admin)
@@ -44,8 +45,10 @@ $links = [
 $metaTitre       = (isset($pageTitle) ? $pageTitle . ' - ' : '') . 'Saveur Kaolack';
 $metaDescription = $pageDescription ?? SITE_SLOGAN;
 $metaImage       = $pageImage ?? (UPLOADS_URL . 'hero.jpg');
-$metaProtocole   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '/');
+// Adresse officielle de la page (pour Google) : toujours https://saveurkaolack.com/…,
+// sans le « ?… » de fin, pour qu'une même page ne soit pas comptée plusieurs fois.
+$metaOrigine     = preg_replace('#^(https?://[^/]+).*$#', '$1', BASE_URL);
+$metaUrlActuelle = $metaOrigine . strtok((string) ($_SERVER['REQUEST_URI'] ?? '/'), '?');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -98,7 +101,7 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
             </a>
 
             <!-- Seulement Déconnexion pour dashboard -->
-            <a href="<?php echo BASE_URL; ?>deconnexion.php" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+            <a href="<?php echo BASE_URL; ?>deconnexion" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
@@ -137,7 +140,7 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
                 <?php foreach ($links as $link):
                     $active = $currentPage === $link['to'];
                 ?>
-                    <a href="<?php echo BASE_URL; ?><?php echo $link['to']; ?>.php"
+                    <a href="<?php echo BASE_URL; ?><?php echo $link['to']; ?>"
                        class="<?php echo $active ? 'text-[hsl(20_30%_14%)]' : 'text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)]'; ?> transition-colors">
                         <?php echo $link['label']; ?>
                     </a>
@@ -147,15 +150,15 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
             <!-- Navigation dashboard pour restaurant/admin -->
             <nav class="hidden items-center gap-5 text-sm font-medium md:flex">
                 <?php if ($_SESSION['role'] === 'restaurant'): ?>
-                    <a href="<?php echo BASE_URL; ?>dashboard_resto.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Dashboard</a>
-                    <a href="<?php echo BASE_URL; ?>commandes.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Commandes</a>
-                    <a href="<?php echo BASE_URL; ?>mes_plats.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Mon Menu</a>
-                    <a href="<?php echo BASE_URL; ?>profil.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Profil</a>
+                    <a href="<?php echo BASE_URL; ?>dashboard_resto" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Dashboard</a>
+                    <a href="<?php echo BASE_URL; ?>commandes" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Commandes</a>
+                    <a href="<?php echo BASE_URL; ?>mes_plats" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Mon Menu</a>
+                    <a href="<?php echo BASE_URL; ?>profil" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Profil</a>
                 <?php elseif ($_SESSION['role'] === 'admin'): ?>
-                    <a href="<?php echo BASE_URL; ?>admin/index.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Admin</a>
-                    <a href="<?php echo BASE_URL; ?>admin/restaurants.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Restaurants</a>
-                    <a href="<?php echo BASE_URL; ?>admin/commandes.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Commandes</a>
-                    <a href="<?php echo BASE_URL; ?>admin/utilisateurs.php" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Clients</a>
+                    <a href="<?php echo BASE_URL; ?>admin/" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Admin</a>
+                    <a href="<?php echo BASE_URL; ?>admin/restaurants" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Restaurants</a>
+                    <a href="<?php echo BASE_URL; ?>admin/commandes" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Commandes</a>
+                    <a href="<?php echo BASE_URL; ?>admin/utilisateurs" class="text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">Clients</a>
                 <?php endif; ?>
             </nav>
             <?php endif; ?>
@@ -165,21 +168,21 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
                 <?php if (!empty($_SESSION['id'])): ?>
                     <!-- Utilisateur connecté -->
                     <?php if ($_SESSION['role'] === 'admin'): ?>
-                        <a href="<?php echo BASE_URL; ?>admin/index.php" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-purple-600 hover:bg-purple-50 rounded-md transition-colors">
+                        <a href="<?php echo BASE_URL; ?>admin/" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-purple-600 hover:bg-purple-50 rounded-md transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                             </svg>
                             Admin
                         </a>
                     <?php elseif ($_SESSION['role'] === 'client'): ?>
-                        <a href="<?php echo BASE_URL; ?>profil_client.php" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-[hsl(14_72%_46%)] hover:bg-[hsl(14_72%_46%)]/10 rounded-md transition-colors">
+                        <a href="<?php echo BASE_URL; ?>profil_client" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-[hsl(14_72%_46%)] hover:bg-[hsl(14_72%_46%)]/10 rounded-md transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
                             Mon Profil
                         </a>
                     <?php endif; ?>
-                    <a href="<?php echo BASE_URL; ?>deconnexion.php" aria-label="Déconnexion" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md transition-colors" title="Déconnexion">
+                    <a href="<?php echo BASE_URL; ?>deconnexion" aria-label="Déconnexion" class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-md transition-colors" title="Déconnexion">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
@@ -187,14 +190,14 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
                     </a>
                 <?php else: ?>
                     <!-- Non connecté -->
-                    <a href="<?php echo BASE_URL; ?>connexion.php" aria-label="Connexion" title="Connexion" class="hidden md:inline-flex p-2 text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">
+                    <a href="<?php echo BASE_URL; ?>connexion" aria-label="Connexion" title="Connexion" class="hidden md:inline-flex p-2 text-[hsl(25_15%_42%)] hover:text-[hsl(20_30%_14%)] transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                     </a>
                 <?php endif; ?>
                 <?php if (empty($_SESSION['role']) || $_SESSION['role'] === 'client'): ?>
-                <a href="<?php echo BASE_URL; ?>panier.php"
+                <a href="<?php echo BASE_URL; ?>panier"
                    class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 bg-[hsl(14_72%_46%)] text-[hsl(38_60%_97%)] rounded-md text-sm font-medium hover:bg-[hsl(14_72%_40%)] transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -217,43 +220,43 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
                 <?php if (empty($_SESSION['role']) || $_SESSION['role'] === 'client'): ?>
                     <!-- Liens publics pour visiteurs et clients -->
                     <?php foreach ($links as $link): ?>
-                        <a href="<?php echo BASE_URL; ?><?php echo $link['to']; ?>.php"
+                        <a href="<?php echo BASE_URL; ?><?php echo $link['to']; ?>"
                            class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">
                             <?php echo $link['label']; ?>
                         </a>
                     <?php endforeach; ?>
                 <?php elseif ($_SESSION['role'] === 'restaurant'): ?>
                     <!-- Liens dashboard pour restaurant -->
-                    <a href="<?php echo BASE_URL; ?>dashboard_resto.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Dashboard</a>
-                    <a href="<?php echo BASE_URL; ?>commandes.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Commandes</a>
-                    <a href="<?php echo BASE_URL; ?>mes_plats.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Mon Menu</a>
-                    <a href="<?php echo BASE_URL; ?>profil.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Profil</a>
+                    <a href="<?php echo BASE_URL; ?>dashboard_resto" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Dashboard</a>
+                    <a href="<?php echo BASE_URL; ?>commandes" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Commandes</a>
+                    <a href="<?php echo BASE_URL; ?>mes_plats" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Mon Menu</a>
+                    <a href="<?php echo BASE_URL; ?>profil" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Profil</a>
                 <?php elseif ($_SESSION['role'] === 'admin'): ?>
                     <!-- Liens admin -->
-                    <a href="<?php echo BASE_URL; ?>admin/index.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Admin</a>
-                    <a href="<?php echo BASE_URL; ?>admin/restaurants.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Restaurants</a>
-                    <a href="<?php echo BASE_URL; ?>admin/commandes.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Commandes</a>
-                    <a href="<?php echo BASE_URL; ?>admin/utilisateurs.php" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Clients</a>
+                    <a href="<?php echo BASE_URL; ?>admin/" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Admin</a>
+                    <a href="<?php echo BASE_URL; ?>admin/restaurants" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Restaurants</a>
+                    <a href="<?php echo BASE_URL; ?>admin/commandes" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Commandes</a>
+                    <a href="<?php echo BASE_URL; ?>admin/utilisateurs" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Clients</a>
                 <?php endif; ?>
                 <div class="mt-2 flex gap-2 border-t border-[hsl(30_25%_86%)]/60 pt-3">
                     <?php if (!empty($_SESSION['id'])): ?>
                         <!-- Lien spécifique selon le rôle -->
                         <?php if ($_SESSION['role'] === 'client'): ?>
-                            <a href="<?php echo BASE_URL; ?>profil_client.php" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 border border-[hsl(30_25%_86%)] rounded-md text-sm font-medium text-[hsl(14_72%_46%)] hover:bg-[hsl(14_72%_46%)]/10 transition-colors">
+                            <a href="<?php echo BASE_URL; ?>profil_client" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 border border-[hsl(30_25%_86%)] rounded-md text-sm font-medium text-[hsl(14_72%_46%)] hover:bg-[hsl(14_72%_46%)]/10 transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                 </svg>
                                 Mon Profil
                             </a>
                         <?php endif; ?>
-                        <a href="<?php echo BASE_URL; ?>deconnexion.php" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 border border-red-200 rounded-md text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+                        <a href="<?php echo BASE_URL; ?>deconnexion" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 border border-red-200 rounded-md text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                             </svg>
                             Déconnexion
                         </a>
                     <?php else: ?>
-                        <a href="<?php echo BASE_URL; ?>connexion.php" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 border border-[hsl(30_25%_86%)] rounded-md text-sm font-medium text-[hsl(20_30%_14%)] hover:bg-[hsl(36_30%_92%)] transition-colors">
+                        <a href="<?php echo BASE_URL; ?>connexion" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 border border-[hsl(30_25%_86%)] rounded-md text-sm font-medium text-[hsl(20_30%_14%)] hover:bg-[hsl(36_30%_92%)] transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
@@ -261,7 +264,7 @@ $metaUrlActuelle = $metaProtocole . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost
                         </a>
                     <?php endif; ?>
                     <?php if (empty($_SESSION['role']) || $_SESSION['role'] === 'client'): ?>
-                    <a href="<?php echo BASE_URL; ?>panier.php" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-[hsl(14_72%_46%)] text-[hsl(38_60%_97%)] rounded-md text-sm font-medium hover:bg-[hsl(14_72%_40%)] transition-colors">
+                    <a href="<?php echo BASE_URL; ?>panier" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-[hsl(14_72%_46%)] text-[hsl(38_60%_97%)] rounded-md text-sm font-medium hover:bg-[hsl(14_72%_40%)] transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>

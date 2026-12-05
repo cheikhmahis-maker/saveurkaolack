@@ -76,7 +76,7 @@ require_once 'includes/header.php';
 
         <div class="space-y-3">
             <!-- Réessayer depuis le panier -->
-            <a href="panier.php"
+            <a href="panier"
                class="flex items-center gap-4 rounded-2xl border-2 border-[hsl(14_72%_46%)] bg-[hsl(14_72%_46%)]/5 p-4 hover:bg-[hsl(14_72%_46%)]/10 transition-colors">
                 <span class="text-3xl">🛒</span>
                 <div>
@@ -89,7 +89,7 @@ require_once 'includes/header.php';
             </a>
 
             <!-- Retour accueil -->
-            <a href="index.php"
+            <a href="<?php echo BASE_URL; ?>"
                class="flex items-center gap-4 rounded-2xl border border-[hsl(30_25%_86%)] p-4 hover:bg-[hsl(36_78%_92%)]/40 transition-colors">
                 <span class="text-3xl">🏠</span>
                 <div>

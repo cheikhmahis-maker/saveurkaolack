@@ -3,6 +3,12 @@
  * Widget flottant avec interface de chat
  */
 
+// Adresse du service de chat, calculée depuis celle de ce script (…/assets/js/chatbot.min.js) :
+// elle reste juste même sur une page à adresse longue comme /restaurant/beckaye
+const CHATBOT_API_URL = document.currentScript
+    ? new URL('../../chatbot_api.php', document.currentScript.src).href
+    : 'chatbot_api.php';
+
 document.addEventListener('DOMContentLoaded', function() {
     // Créer le widget du chatbot
     const chatbotHTML = `
@@ -156,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         try {
             // Appel API
-            const response = await fetch('chatbot_api.php', {
+            const response = await fetch(CHATBOT_API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ message: message })

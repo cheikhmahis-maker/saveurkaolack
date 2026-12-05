@@ -17,16 +17,16 @@
             <div>
                 <div class="mb-3 text-sm font-semibold text-[hsl(20_30%_14%)]">Découvrir</div>
                 <ul class="space-y-2 text-sm text-[hsl(25_15%_42%)]">
-                    <li><a href="<?php echo BASE_URL; ?>restaurants.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Restaurants</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>plats.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Plats populaires</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>suivi.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Suivre une commande</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>restaurants" class="hover:text-[hsl(20_30%_14%)] transition-colors">Restaurants</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>plats" class="hover:text-[hsl(20_30%_14%)] transition-colors">Plats populaires</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>suivi" class="hover:text-[hsl(20_30%_14%)] transition-colors">Suivre une commande</a></li>
                 </ul>
             </div>
             <div>
                 <div class="mb-3 text-sm font-semibold text-[hsl(20_30%_14%)]">Pro</div>
                 <ul class="space-y-2 text-sm text-[hsl(25_15%_42%)]">
-                    <li><a href="<?php echo BASE_URL; ?>partenaire.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Devenir partenaire</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>connexion.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Espace restaurant</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>partenaire" class="hover:text-[hsl(20_30%_14%)] transition-colors">Devenir partenaire</a></li>
+                    <li><a href="<?php echo BASE_URL; ?>connexion" class="hover:text-[hsl(20_30%_14%)] transition-colors">Espace restaurant</a></li>
                 </ul>
             </div>
             <div>
@@ -42,9 +42,9 @@
         </div>
         <div class="border-t border-[hsl(30_25%_86%)]/60 py-5 text-center text-xs text-[hsl(25_15%_42%)]">
             <nav class="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1" aria-label="Informations légales">
-                <a href="<?php echo BASE_URL; ?>mentions_legales.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Mentions légales</a>
-                <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Conditions d'utilisation</a>
-                <a href="<?php echo BASE_URL; ?>confidentialite.php" class="hover:text-[hsl(20_30%_14%)] transition-colors">Confidentialité</a>
+                <a href="<?php echo BASE_URL; ?>mentions_legales" class="hover:text-[hsl(20_30%_14%)] transition-colors">Mentions légales</a>
+                <a href="<?php echo BASE_URL; ?>conditions_utilisation" class="hover:text-[hsl(20_30%_14%)] transition-colors">Conditions d'utilisation</a>
+                <a href="<?php echo BASE_URL; ?>confidentialite" class="hover:text-[hsl(20_30%_14%)] transition-colors">Confidentialité</a>
             </nav>
             &copy; <?php echo date('Y'); ?> Saveur Kaolack — Fait avec amour au Saloum.
         </div>
@@ -54,7 +54,7 @@
     <?php if (empty($isDashboardPage)):
         // Placé au-dessus de la bulle du chat quand celle-ci est affichée, et au-dessus
         // de la barre « Commander » du panier et de la commande sur mobile
-        $barreBasMobile = in_array(basename($_SERVER['PHP_SELF']), ['panier.php', 'checkout.php'], true);
+        $barreBasMobile = in_array(fichierPageActuelle(), ['panier.php', 'checkout.php'], true);
         $positionWa = CHATBOT_ACTIF
             ? ($barreBasMobile ? 'bottom-40 lg:bottom-20' : 'bottom-20')
             : ($barreBasMobile ? 'bottom-24 lg:bottom-4' : 'bottom-4');

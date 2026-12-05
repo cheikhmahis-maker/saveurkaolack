@@ -16,16 +16,16 @@ require_once 'includes/fonctions.php';
 if (!empty($_SESSION['id'])) {
     switch ($_SESSION['role']) {
         case 'client':
-            header('Location: index.php');
+            header('Location: ' . BASE_URL);
             break;
         case 'restaurant':
-            header('Location: dashboard_resto.php');
+            header('Location: dashboard_resto');
             break;
         case 'admin':
-            header('Location: admin/index.php');
+            header('Location: admin/');
             break;
         default:
-            header('Location: index.php');
+            header('Location: ' . BASE_URL);
     }
     exit();
 }
@@ -36,7 +36,7 @@ $erreur = '';
 $succes = '';
 
 // Gérer le paramètre de redirection depuis l'URL
-$redirectAutorise = ['panier' => 'panier.php', 'checkout' => 'checkout.php'];
+$redirectAutorise = ['panier' => 'panier', 'checkout' => 'checkout'];
 if (!empty($_GET['redirect']) && isset($redirectAutorise[$_GET['redirect']])) {
     $_SESSION['redirect_after_login'] = $redirectAutorise[$_GET['redirect']];
 }
@@ -113,10 +113,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     }
 
                     switch ($user['role']) {
-                        case 'client':     header('Location: index.php');          break;
-                        case 'restaurant': header('Location: dashboard_resto.php'); break;
-                        case 'admin':      header('Location: admin/index.php');     break;
-                        default:           header('Location: index.php');
+                        case 'client':     header('Location: ' . BASE_URL);          break;
+                        case 'restaurant': header('Location: dashboard_resto'); break;
+                        case 'admin':      header('Location: admin/');     break;
+                        default:           header('Location: ' . BASE_URL);
                     }
                     exit();
 
@@ -278,7 +278,7 @@ require_once 'includes/header.php';
             <div>
                 <div class="flex items-center justify-between">
                     <label for="pwd-in" class="block text-sm font-medium text-[hsl(20_30%_14%)]">Mot de passe</label>
-                    <a href="mot_de_passe_oublie.php" class="text-xs font-medium text-[hsl(14_72%_46%)] hover:underline">Mot de passe oublié ?</a>
+                    <a href="mot_de_passe_oublie" class="text-xs font-medium text-[hsl(14_72%_46%)] hover:underline">Mot de passe oublié ?</a>
                 </div>
                 <div class="relative mt-1.5">
                     <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(25_15%_42%)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -344,8 +344,8 @@ require_once 'includes/header.php';
                 </div>
             </div>
             <p class="text-xs text-[hsl(25_15%_42%)]">
-                En créant un compte, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
-                et notre <a href="<?php echo BASE_URL; ?>confidentialite.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
+                En créant un compte, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
+                et notre <a href="<?php echo BASE_URL; ?>confidentialite" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
             </p>
             <button type="submit" class="h-12 w-full rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] text-base font-medium shadow-warm hover:opacity-90 transition-opacity">
                 Créer mon compte
@@ -354,7 +354,7 @@ require_once 'includes/header.php';
         <?php endif; ?>
 
         <p class="mt-6 text-center text-xs text-[hsl(25_15%_42%)]">
-            Vous êtes restaurateur ? <a href="<?php echo BASE_URL; ?>partenaire.php" class="font-semibold text-[hsl(14_72%_46%)] hover:underline">Inscrire mon restaurant</a>
+            Vous êtes restaurateur ? <a href="<?php echo BASE_URL; ?>partenaire" class="font-semibold text-[hsl(14_72%_46%)] hover:underline">Inscrire mon restaurant</a>
         </p>
     </div>
 </section>

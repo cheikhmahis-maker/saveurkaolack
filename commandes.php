@@ -14,7 +14,7 @@ require_once 'includes/fonctions.php';
 require_once 'includes/notifications.php';
 
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
-    header('Location: connexion.php');
+    header('Location: connexion');
     exit();
 }
 
@@ -37,7 +37,7 @@ try {
     $restaurant = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$restaurant) {
-        header('Location: dashboard_resto.php');
+        header('Location: dashboard_resto');
         exit();
     }
     
@@ -88,7 +88,7 @@ try {
             }
 
             // Rediriger pour eviter le re-envoi du formulaire et afficher le nouveau statut
-            header('Location: commandes.php');
+            header('Location: commandes');
             exit();
         }
         }
@@ -167,7 +167,7 @@ require_once 'includes/header.php';
 <section class="container mx-auto px-4 max-w-5xl py-8">
     <div class="mb-6 flex items-center justify-between">
         <div>
-            <a href="dashboard_resto.php" class="text-sm text-[hsl(25_15%_42%)] hover:text-[hsl(14_72%_46%)]">← Retour au dashboard</a>
+            <a href="dashboard_resto" class="text-sm text-[hsl(25_15%_42%)] hover:text-[hsl(14_72%_46%)]">← Retour au dashboard</a>
             <h1 class="font-display text-2xl font-bold text-[hsl(20_30%_14%)] mt-2">Mes commandes</h1>
         </div>
         <div class="text-sm text-[hsl(25_15%_42%)]"><?php echo count($commandes); ?> commande(s)</div>

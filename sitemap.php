@@ -35,28 +35,28 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 ?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc><?php echo BASE_URL; ?>index.php</loc>
+        <loc><?php echo BASE_URL; ?></loc>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
-        <loc><?php echo BASE_URL; ?>restaurants.php</loc>
+        <loc><?php echo BASE_URL; ?>restaurants</loc>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
-        <loc><?php echo BASE_URL; ?>plats.php</loc>
+        <loc><?php echo BASE_URL; ?>plats</loc>
         <changefreq>daily</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
-        <loc><?php echo BASE_URL; ?>partenaire.php</loc>
+        <loc><?php echo BASE_URL; ?>partenaire</loc>
         <changefreq>monthly</changefreq>
         <priority>0.5</priority>
     </url>
     <?php foreach ($restaurants as $r): ?>
     <url>
-        <loc><?php echo BASE_URL; ?>restaurant.php?id=<?php echo (int) $r['id']; ?></loc>
+        <loc><?php echo htmlspecialchars(urlRestaurant((int) $r['id'])); ?></loc>
         <lastmod><?php echo date('Y-m-d', strtotime($r['created_at'])); ?></lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>

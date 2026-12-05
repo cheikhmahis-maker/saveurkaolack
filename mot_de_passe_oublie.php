@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['email'])) {
                 $stmt->execute([$email, $token, $expires, $token, $expires]);
                 
                 // Envoyer l'email de réinitialisation
-                $resetUrl = BASE_URL . "reinitialiser_mdp.php?token=" . urlencode($token);
+                $resetUrl = BASE_URL . "reinitialiser_mdp?token=" . urlencode($token);
                 
                 $sujet = "Réinitialisation de votre mot de passe - Saveur Kaolack";
                 $messageHtml = <<<HTML
@@ -138,7 +138,7 @@ require_once 'includes/header.php';
                         <span class="font-medium">Email envoyé !</span>
                     </div>
                     <p class="mt-2 text-sm"><?php echo htmlspecialchars($succes); ?></p>
-                    <a href="connexion.php" class="mt-4 inline-block text-[hsl(14_72%_46%)] hover:underline">
+                    <a href="connexion" class="mt-4 inline-block text-[hsl(14_72%_46%)] hover:underline">
                         Retour à la connexion
                     </a>
                 </div>
@@ -175,7 +175,7 @@ require_once 'includes/header.php';
                 </form>
                 
                 <div class="mt-6 text-center">
-                    <a href="connexion.php" class="text-sm text-[hsl(14_72%_46%)] hover:underline">
+                    <a href="connexion" class="text-sm text-[hsl(14_72%_46%)] hover:underline">
                         ← Retour à la connexion
                     </a>
                 </div>

@@ -20,7 +20,7 @@ if (!empty($_SESSION['dernier_numero_tracking'])) {
 } elseif (!empty($_COOKIE['confirmation_tracking'])) {
     $numero_tracking = $_COOKIE['confirmation_tracking'];
 } else {
-    header('Location: index.php');
+    header('Location: ' . BASE_URL);
     exit();
 }
 
@@ -103,7 +103,7 @@ require_once 'includes/header.php';
                     <p class="text-blue-700 text-sm mt-1">
                         Votre numéro de commande est enregistré.<br>
                         <strong>Connectez-vous à votre profil</strong> pour voir toutes vos commandes.<br>
-                        <a href="profil_client.php" class="underline text-blue-800">Voir mon profil →</a>
+                        <a href="profil_client" class="underline text-blue-800">Voir mon profil →</a>
                     </p>
                 </div>
             </div>
@@ -118,7 +118,7 @@ require_once 'includes/header.php';
                     <p class="text-blue-800 font-medium">💡 Conservez votre numéro de suivi</p>
                     <p class="text-blue-700 text-sm mt-1">
                         Notez ou copiez ce numéro — c'est votre seul moyen de suivre votre commande.<br>
-                        <a href="connexion.php" class="underline text-blue-800">Créer un compte pour gérer vos commandes →</a>
+                        <a href="connexion" class="underline text-blue-800">Créer un compte pour gérer vos commandes →</a>
                     </p>
                 </div>
             </div>
@@ -154,7 +154,7 @@ require_once 'includes/header.php';
                 <div class="flex-1 text-left">
                     <p class="text-sm font-medium text-orange-800">Vous pouvez encore annuler votre commande</p>
                     <p class="text-xs text-orange-600 mt-1">Tant que le restaurant ne l'a pas validée. Ensuite, l'annulation n'est plus possible.</p>
-                    <form method="post" action="suivi.php?token=<?php echo urlencode($numero_tracking); ?>" class="mt-3" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?');">
+                    <form method="post" action="suivi?token=<?php echo urlencode($numero_tracking); ?>" class="mt-3" onsubmit="return confirm('Êtes-vous sûr de vouloir annuler cette commande ?');">
                         <?php echo champTokenCSRF(); ?>
                         <input type="hidden" name="annuler_commande" value="1">
                         <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 transition-colors">
@@ -171,13 +171,13 @@ require_once 'includes/header.php';
 
         <!-- Boutons d'action -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="suivi.php?token=<?php echo urlencode($numero_tracking); ?>" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-[hsl(14_72%_46%)] px-6 py-3 text-white font-medium hover:bg-[hsl(14_72%_40%)] transition-colors">
+            <a href="suivi?token=<?php echo urlencode($numero_tracking); ?>" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-[hsl(14_72%_46%)] px-6 py-3 text-white font-medium hover:bg-[hsl(14_72%_40%)] transition-colors">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
                 Suivre ma commande
             </a>
-            <a href="index.php" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-[hsl(30_25%_86%)] px-6 py-3 text-[hsl(20_30%_14%)] font-medium hover:bg-[hsl(36_78%_92%)]/50 transition-colors">
+            <a href="<?php echo BASE_URL; ?>" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-[hsl(30_25%_86%)] px-6 py-3 text-[hsl(20_30%_14%)] font-medium hover:bg-[hsl(36_78%_92%)]/50 transition-colors">
                 Retour à l'accueil
             </a>
         </div>

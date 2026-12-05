@@ -15,7 +15,7 @@ require_once 'includes/notifications.php';
 require_once 'includes/geo.php';
 
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
-    header('Location: connexion.php');
+    header('Location: connexion');
     exit();
 }
 
@@ -36,7 +36,7 @@ try {
     $restaurant = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$restaurant) {
-        header('Location: dashboard_resto.php');
+        header('Location: dashboard_resto');
         exit();
     }
     
@@ -115,7 +115,7 @@ require_once 'includes/header.php';
 
 <section class="container mx-auto px-4 max-w-2xl py-8">
     <div class="mb-6">
-        <a href="dashboard_resto.php" class="text-sm text-[hsl(25_15%_42%)] hover:text-[hsl(14_72%_46%)]">← Retour au dashboard</a>
+        <a href="dashboard_resto" class="text-sm text-[hsl(25_15%_42%)] hover:text-[hsl(14_72%_46%)]">← Retour au dashboard</a>
     </div>
 
     <h1 class="font-display text-2xl font-bold text-[hsl(20_30%_14%)] mb-6">Modifier mes infos</h1>
@@ -176,7 +176,7 @@ require_once 'includes/header.php';
             <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">
                 Clé API Wave
                 <span class="text-xs font-normal text-[hsl(25_15%_42%)]"> — depuis business.wave.com</span>
-                <a href="aide_wave.php" class="ml-2 text-xs text-[hsl(14_72%_46%)] hover:underline font-normal">Comment faire ?</a>
+                <a href="aide_wave" class="ml-2 text-xs text-[hsl(14_72%_46%)] hover:underline font-normal">Comment faire ?</a>
             </label>
             <input type="password" name="wave_api_key"
                    placeholder="<?php echo !empty($restaurant['wave_api_key']) ? 'Laisser vide pour conserver la clé actuelle' : 'wave_sn_prod_...'; ?>"
@@ -262,7 +262,7 @@ require_once 'includes/header.php';
             <button type="submit" class="flex-1 rounded-xl bg-[hsl(14_72%_46%)] px-6 py-3 text-white font-medium hover:bg-[hsl(14_72%_40%)] transition-colors">
                 Enregistrer
             </button>
-            <a href="dashboard_resto.php" class="rounded-xl border border-[hsl(30_25%_86%)] px-6 py-3 text-[hsl(25_15%_42%)] font-medium hover:bg-[hsl(36_30%_92%)] transition-colors">
+            <a href="dashboard_resto" class="rounded-xl border border-[hsl(30_25%_86%)] px-6 py-3 text-[hsl(25_15%_42%)] font-medium hover:bg-[hsl(36_30%_92%)] transition-colors">
                 Annuler
             </a>
         </div>

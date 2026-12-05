@@ -92,7 +92,7 @@ if (isset($_GET['add'])) {
         'httponly' => true,
         'samesite' => 'Strict',
     ]);
-    header('Location: panier.php');
+    header('Location: panier');
     exit;
 }
 
@@ -114,7 +114,7 @@ if (isset($_GET['update']) && isset($_GET['qty'])) {
         'httponly' => true,
         'samesite' => 'Strict',
     ]);
-    header('Location: panier.php');
+    header('Location: panier');
     exit;
 }
 
@@ -129,7 +129,7 @@ if (isset($_GET['remove'])) {
         'httponly' => true,
         'samesite' => 'Strict',
     ]);
-    header('Location: panier.php');
+    header('Location: panier');
     exit;
 }
 
@@ -137,7 +137,7 @@ if (isset($_GET['remove'])) {
 if (isset($_GET['clear'])) {
     $_SESSION['cart'] = [];
     setcookie('saveur_cart', '', time() - 3600, '/');
-    header('Location: panier.php');
+    header('Location: panier');
     exit;
 }
 
@@ -227,7 +227,7 @@ if (!empty($_SESSION['erreur_commande'])) {
                     <?php echo nl2br(htmlspecialchars($flashMessage['message'], ENT_QUOTES, 'UTF-8')); ?>
                 </p>
                 <div class="mt-4 flex gap-3">
-                    <a href="restaurants.php" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors">
+                    <a href="restaurants" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
@@ -256,7 +256,7 @@ if (!empty($_SESSION['erreur_commande'])) {
         <p class="mt-2 text-sm text-[hsl(25_15%_42%)]">
             Découvrez nos restaurants et composez votre commande.
         </p>
-        <a href="<?php echo BASE_URL; ?>restaurants.php" class="mt-6 inline-flex h-12 items-center justify-center rounded-2xl px-6 bg-gradient-warm text-[hsl(38_60%_97%)] font-medium shadow-warm hover:opacity-90 transition-opacity">
+        <a href="<?php echo BASE_URL; ?>restaurants" class="mt-6 inline-flex h-12 items-center justify-center rounded-2xl px-6 bg-gradient-warm text-[hsl(38_60%_97%)] font-medium shadow-warm hover:opacity-90 transition-opacity">
             Voir les restaurants
         </a>
     </div>
@@ -278,7 +278,7 @@ if (!empty($_SESSION['erreur_commande'])) {
                         <div class="text-xs text-[hsl(25_15%_42%)]">Restaurant</div>
                         <div class="font-semibold text-[hsl(20_30%_14%)]"><?php echo htmlspecialchars($restaurantNom); ?></div>
                     </div>
-                    <a href="<?php echo BASE_URL; ?>restaurant.php?id=<?php echo $restaurantId; ?>" class="ml-auto text-sm text-[hsl(14_72%_46%)] hover:underline">
+                    <a href="<?php echo htmlspecialchars(urlRestaurant((int) $restaurantId)); ?>" class="ml-auto text-sm text-[hsl(14_72%_46%)] hover:underline">
                         Voir le menu →
                     </a>
                 </div>
@@ -376,7 +376,7 @@ if (!empty($_SESSION['erreur_commande'])) {
                 <?php if (!empty($_SESSION['id']) && $_SESSION['role'] === 'client'): ?>
                     <!-- Client connecté : bouton commander direct -->
                     <?php if ($minAtteint): ?>
-                    <a href="checkout.php" 
+                    <a href="checkout" 
                        class="flex h-12 w-full items-center justify-center rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] text-base font-medium shadow-warm hover:opacity-90 transition-opacity">
                         <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -398,7 +398,7 @@ if (!empty($_SESSION['erreur_commande'])) {
                 <?php else: ?>
                     <!-- Invité sans compte : commander directement -->
                     <?php if ($minAtteint): ?>
-                    <a href="checkout.php"
+                    <a href="checkout"
                        class="flex h-12 w-full items-center justify-center rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] text-base font-medium shadow-warm hover:opacity-90 transition-opacity">
                         <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -413,16 +413,16 @@ if (!empty($_SESSION['erreur_commande'])) {
                     <?php endif; ?>
 
                     <p class="text-center text-xs text-[hsl(25_15%_42%)]">
-                        <a href="connexion.php?redirect=panier" class="text-[hsl(14_72%_46%)] hover:underline font-medium">Se connecter</a>
+                        <a href="connexion?redirect=panier" class="text-[hsl(14_72%_46%)] hover:underline font-medium">Se connecter</a>
                         ou
-                        <a href="connexion.php?tab=signup&redirect=panier" class="text-[hsl(14_72%_46%)] hover:underline font-medium">créer un compte</a>
+                        <a href="connexion?tab=signup&redirect=panier" class="text-[hsl(14_72%_46%)] hover:underline font-medium">créer un compte</a>
                         pour suivre vos commandes
                     </p>
                 <?php endif; ?>
             </div>
             
             <div class="mt-4 space-y-2 text-center">
-                <a href="restaurants.php" 
+                <a href="restaurants" 
                    class="block text-sm text-[hsl(14_72%_46%)] hover:underline"
                    onclick="return confirm('Vider le panier pour choisir un autre restaurant ?')">
                     Choisir un autre restaurant
@@ -449,7 +449,7 @@ if (!empty($_SESSION['erreur_commande'])) {
             </div>
         </div>
         <?php if ($barMinAtteint): ?>
-        <a href="checkout.php"
+        <a href="checkout"
            class="flex flex-1 h-12 items-center justify-center rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] font-semibold shadow-warm">
             Commander →
         </a>

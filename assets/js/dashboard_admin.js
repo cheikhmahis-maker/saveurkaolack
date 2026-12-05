@@ -217,7 +217,7 @@ function validerRestaurant(restaurantId, action) {
 // ─── MISE À JOUR DES BADGES ───
 function updateBadges(nbRestosAttente) {
     // Mettre à jour le badge dans la sidebar
-    const sidebarBadges = document.querySelectorAll('aside nav a[href="restaurants.php"] span');
+    const sidebarBadges = document.querySelectorAll('aside nav a[href="restaurants"] span');
     sidebarBadges.forEach(badge => {
         if (nbRestosAttente > 0) {
             badge.textContent = nbRestosAttente;

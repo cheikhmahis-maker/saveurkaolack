@@ -356,6 +356,84 @@ function rediriger(string $url): void {
     exit;
 }
 
+/*
+ * ─── Adresses propres ───────────────────────────────────────────────────────
+ * Les pages s'ouvrent sans « .php » (saveurkaolack.com/restaurants) et chaque
+ * restaurant a une adresse à son nom (saveurkaolack.com/restaurant/beckaye).
+ * Le fichier .htaccess fait le lien avec les vrais fichiers et renvoie les
+ * anciennes adresses en .php vers les nouvelles.
+ */
+
+/**
+ * Transforme un nom en morceau d'adresse : « Belle Vue » → « belle-vue ».
+ */
+function slugTexte(string $texte): string {
+    $t = mb_strtolower(trim($texte), 'UTF-8');
+    $t = strtr($t, [
+        'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ã' => 'a', 'ç' => 'c',
+        'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'í' => 'i',
+        'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u',
+        'ÿ' => 'y', 'ñ' => 'n', 'œ' => 'oe', 'æ' => 'ae',
+    ]);
+    return trim((string) preg_replace('/[^a-z0-9]+/', '-', $t), '-');
+}
+
+/**
+ * Adresse de chaque restaurant (id => « beckaye »), calculée une seule fois par page.
+ * Deux restaurants au même nom : le plus récent reçoit son numéro à la fin (« chez-awa-7 »).
+ */
+function slugsRestaurants(): array {
+    static $slugs = null;
+    if ($slugs !== null) {
+        return $slugs;
+    }
+    $slugs = [];
+    try {
+        $pris = [];
+        foreach (getDB()->query("SELECT id, nom FROM restaurants ORDER BY id")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $id   = (int) $r['id'];
+            $slug = slugTexte((string) $r['nom']);
+            if ($slug === '') {
+                $slug = 'restaurant';
+            }
+            while (isset($pris[$slug])) {
+                $slug .= '-' . $id;
+            }
+            $pris[$slug] = true;
+            $slugs[$id]  = $slug;
+        }
+    } catch (Throwable $e) {
+        error_log('[Saveur Kaolack] slugsRestaurants : ' . $e->getMessage());
+    }
+    return $slugs;
+}
+
+/**
+ * Adresse complète de la page d'un restaurant : https://saveurkaolack.com/restaurant/beckaye
+ */
+function urlRestaurant(int $id): string {
+    $slugs = slugsRestaurants();
+    return isset($slugs[$id])
+        ? BASE_URL . 'restaurant/' . $slugs[$id]
+        : BASE_URL . 'restaurant?id=' . $id;
+}
+
+/**
+ * Retrouve le restaurant à partir de son adresse (« beckaye » → 4), 0 si inconnu.
+ */
+function idRestaurantDepuisSlug(string $slug): int {
+    $id = array_search($slug, slugsRestaurants(), true);
+    return $id === false ? 0 : (int) $id;
+}
+
+/**
+ * Nom du fichier de la page en cours (« restaurant.php »), même quand
+ * le visiteur l'a ouverte par son adresse propre (/restaurant/beckaye).
+ */
+function fichierPageActuelle(): string {
+    return basename((string) ($_SERVER['SCRIPT_FILENAME'] ?? $_SERVER['PHP_SELF'] ?? ''));
+}
+
 /**
  * Affiche un message flash
  * 
@@ -1058,7 +1136,7 @@ function envoyerEmailConfirmation(string $emailDestinataire, string $prenom, str
     }
     
     // URL de suivi
-    $urlSuivi = BASE_URL . "suivi.php?token=" . urlencode($numeroTracking);
+    $urlSuivi = BASE_URL . "suivi?token=" . urlencode($numeroTracking);
     
     // Sujet
     $sujet = "Confirmation commande #{$numeroTracking} - Saveur Kaolack";

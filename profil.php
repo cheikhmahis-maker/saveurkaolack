@@ -13,7 +13,7 @@ require_once 'includes/fonctions.php';
 
 // Vérifier connexion et rôle restaurant
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
-    header('Location: connexion.php');
+    header('Location: connexion');
     exit();
 }
 
@@ -128,7 +128,7 @@ require_once 'includes/header.php';
             <h1 class="font-display text-3xl font-bold text-[hsl(20_30%_14%)]">Mon Profil</h1>
             <p class="text-[hsl(25_15%_42%)]">Gérez les informations et l'apparence de votre restaurant</p>
         </div>
-        <a href="dashboard_resto.php" class="text-[hsl(14_72%_46%)] hover:underline">← Retour au dashboard</a>
+        <a href="dashboard_resto" class="text-[hsl(14_72%_46%)] hover:underline">← Retour au dashboard</a>
     </div>
 
     <?php if ($message): ?>
@@ -265,7 +265,7 @@ require_once 'includes/header.php';
                 <button type="submit" class="rounded-xl bg-[hsl(14_72%_46%)] px-6 py-2 font-medium text-white hover:bg-[hsl(14_72%_40%)] transition-colors">
                     💾 Sauvegarder les modifications
                 </button>
-                <a href="changer_mdp.php" class="text-[hsl(14_72%_46%)] hover:underline text-sm">
+                <a href="changer_mdp" class="text-[hsl(14_72%_46%)] hover:underline text-sm">
                     🔒 Changer mon mot de passe →
                 </a>
             </div>

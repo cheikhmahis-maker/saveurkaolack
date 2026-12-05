@@ -177,7 +177,7 @@ require_once 'includes/header.php';
                 </div>
             </div>
             <div class="px-4 pb-4">
-                <a href="<?php echo BASE_URL; ?>restaurant.php?id=<?php echo $r['id']; ?>" 
+                <a href="<?php echo htmlspecialchars(urlRestaurant((int) $r['id'])); ?>" 
                    class="block w-full py-2.5 text-center rounded-xl <?php echo $btnClass; ?> transition-colors font-medium">
                     <?php echo $btnText; ?>
                 </a>

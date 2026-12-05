@@ -51,7 +51,7 @@ require_once 'includes/header.php';
         <ul>
             <li>Vous pouvez commander avec ou sans compte. Sans compte, votre adresse email est demandée pour vous envoyer votre numéro de suivi.</li>
             <li>Donnez un prénom, un numéro de téléphone joignable et une adresse de livraison exacts : le restaurant peut vous appeler pour confirmer.</li>
-            <li>Après votre commande, vous recevez un numéro de suivi (qui commence par « SK- ») pour suivre son état sur la page <a href="<?php echo BASE_URL; ?>suivi.php">Suivre ma commande</a>.</li>
+            <li>Après votre commande, vous recevez un numéro de suivi (qui commence par « SK- ») pour suivre son état sur la page <a href="<?php echo BASE_URL; ?>suivi">Suivre ma commande</a>.</li>
             <li>Le restaurant peut refuser ou annuler une commande (plat épuisé, adresse trop éloignée…). L'état de la commande est alors mis à jour sur la page de suivi.</li>
             <li>À chaque étape (commande acceptée, en route, livrée ou annulée), vous êtes prévenu par email si vous en avez donné un, et le restaurant peut aussi vous écrire sur WhatsApp.</li>
             <li>Certains restaurants demandent un montant minimum de commande, indiqué au moment de commander.</li>
@@ -105,7 +105,7 @@ require_once 'includes/header.php';
 
         <h2>11. Restaurants partenaires</h2>
         <ul>
-            <li>Un restaurant rejoint Saveur Kaolack grâce au formulaire <a href="<?php echo BASE_URL; ?>partenaire.php">Devenir partenaire</a>. Sa demande est étudiée par Saveur Kaolack, qui peut la refuser.</li>
+            <li>Un restaurant rejoint Saveur Kaolack grâce au formulaire <a href="<?php echo BASE_URL; ?>partenaire">Devenir partenaire</a>. Sa demande est étudiée par Saveur Kaolack, qui peut la refuser.</li>
             <li>Le restaurant bénéficie d'un essai gratuit de <?php echo DUREE_ESSAI_JOURS; ?> jours à partir de sa première connexion à son espace restaurant. Ensuite, un abonnement est nécessaire pour continuer à recevoir des commandes ; son prix et ses conditions sont communiqués directement par Saveur Kaolack.</li>
             <li>Le restaurant est seul responsable de ses plats (qualité, hygiène, allergènes), de ses prix et horaires, de la préparation et de la livraison des commandes, et du respect des lois qui s'appliquent à son activité.</li>
             <li>Le restaurant utilise les informations des clients uniquement pour préparer et livrer leurs commandes.</li>
@@ -122,7 +122,7 @@ require_once 'includes/header.php';
         <h2>13. Données personnelles</h2>
         <p>
             Les informations que vous nous confiez sont traitées comme expliqué dans notre
-            <a href="<?php echo BASE_URL; ?>confidentialite.php">politique de confidentialité</a>.
+            <a href="<?php echo BASE_URL; ?>confidentialite">politique de confidentialité</a>.
         </p>
 
         <h2>14. Modification des conditions</h2>

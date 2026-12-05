@@ -216,7 +216,7 @@ require_once 'includes/header.php';
                 <button type="submit" form="suivi-form" class="px-4 py-2 bg-[hsl(14_72%_46%)] text-white rounded-xl hover:bg-[hsl(14_72%_40%)] transition-colors">
                     Continuer le suivi
                 </button>
-                <a href="index.php" class="px-4 py-2 border border-[hsl(30_25%_86%)] text-[hsl(20_30%_14%)] rounded-xl hover:bg-[hsl(36_78%_92%)] transition-colors">
+                <a href="<?php echo BASE_URL; ?>" class="px-4 py-2 border border-[hsl(30_25%_86%)] text-[hsl(20_30%_14%)] rounded-xl hover:bg-[hsl(36_78%_92%)] transition-colors">
                     Nouvelle commande
                 </a>
             </div>

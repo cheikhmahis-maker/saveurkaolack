@@ -17,18 +17,18 @@ if (session_status() === PHP_SESSION_NONE) {
 $estConnecte = !empty($_SESSION['id']) && ($_SESSION['role'] ?? '') === 'client';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: panier.php');
+    header('Location: panier');
     exit();
 }
 
 if (empty($_SESSION['cart'])) {
-    header('Location: panier.php');
+    header('Location: panier');
     exit();
 }
 
 if (!verifierTokenCSRF($_POST['csrf_token'] ?? '')) {
     $_SESSION['erreur_commande'] = "Erreur de sécurité. Veuillez réessayer.";
-    header('Location: checkout.php');
+    header('Location: checkout');
     exit();
 }
 
@@ -45,26 +45,26 @@ $point_gps     = pointLivraisonValide($_POST['gps_lat'] ?? null, $_POST['gps_lng
 
 if (empty($prenom) || empty($telephone) || empty($adresse)) {
     $_SESSION['erreur_commande'] = "Veuillez remplir les champs obligatoires : nom, téléphone et adresse.";
-    header('Location: checkout.php');
+    header('Location: checkout');
     exit();
 }
 
 if (!telephoneValide($telephone)) {
     $_SESSION['erreur_commande'] = "Le numéro de téléphone n'est pas valide. Exemple : 77 123 45 67";
-    header('Location: checkout.php');
+    header('Location: checkout');
     exit();
 }
 
 // Email obligatoire pour les invités
 if (!$estConnecte && empty($email)) {
     $_SESSION['erreur_commande'] = "L'adresse email est obligatoire pour recevoir votre numéro de suivi.";
-    header('Location: checkout.php');
+    header('Location: checkout');
     exit();
 }
 
 if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $_SESSION['erreur_commande'] = "L'adresse email n'est pas valide.";
-    header('Location: checkout.php');
+    header('Location: checkout');
     exit();
 }
 
@@ -122,7 +122,7 @@ try {
     foreach ($items as &$item) {
         if (!isset($prix_reels[$item['id']]) || !$prix_reels[$item['id']]['disponible']) {
             $_SESSION['erreur_commande'] = "Un plat n'est plus disponible. Veuillez mettre à jour votre panier.";
-            header('Location: panier.php');
+            header('Location: panier');
             exit();
         }
         $item['prix'] = (float) $prix_reels[$item['id']]['prix'];
@@ -145,7 +145,7 @@ try {
     // Vérifier le minimum de commande côté serveur
     if ($commande_minimum > 0 && $total < $commande_minimum) {
         $_SESSION['erreur_commande'] = "Le montant minimum de commande est de " . number_format($commande_minimum, 0, ',', ' ') . " FCFA.";
-        header('Location: checkout.php');
+        header('Location: checkout');
         exit();
     }
 
@@ -184,12 +184,12 @@ try {
     // Revalider que le restaurant est actif et ouvert (ne pas se fier au bouton désactivé côté client)
     if (empty($restaurant_row) || $restaurant_row['statut'] !== 'actif' || !restaurantEnRegle($restaurant_row)) {
         $_SESSION['erreur_commande'] = "Ce restaurant n'est plus disponible. Veuillez choisir un autre restaurant.";
-        header('Location: panier.php');
+        header('Location: panier');
         exit();
     }
     if (!estRestaurantOuvert($restaurant_row['heure_ouverture'], $restaurant_row['heure_fermeture'])) {
         $_SESSION['erreur_commande'] = "Ce restaurant est fermé pour le moment. Veuillez réessayer pendant ses heures d'ouverture.";
-        header('Location: panier.php');
+        header('Location: panier');
         exit();
     }
 
@@ -246,19 +246,19 @@ try {
         if (empty($resto_wave_key)) {
             $pdo->rollBack();
             $_SESSION['erreur_commande'] = "Ce restaurant n'a pas encore configuré son paiement Wave. Veuillez choisir le paiement à la livraison.";
-            header('Location: checkout.php');
+            header('Location: checkout');
             exit();
         }
 
-        $success_url = BASE_URL . 'wave_success.php?wave_session_id={WAVE_CHECKOUT_SESSION_ID}&numero=' . urlencode($numero_tracking);
-        $error_url   = BASE_URL . 'wave_error.php?numero=' . urlencode($numero_tracking);
+        $success_url = BASE_URL . 'wave_success?wave_session_id={WAVE_CHECKOUT_SESSION_ID}&numero=' . urlencode($numero_tracking);
+        $error_url   = BASE_URL . 'wave_error?numero=' . urlencode($numero_tracking);
 
         $wave_session = creerSessionWave((int) $total, $numero_tracking, $success_url, $error_url, $resto_wave_key);
 
         if (!$wave_session) {
             $pdo->rollBack();
             $_SESSION['erreur_commande'] = "Impossible d'initialiser le paiement Wave. Réessayez ou choisissez un autre mode de paiement.";
-            header('Location: checkout.php');
+            header('Location: checkout');
             exit();
         }
 
@@ -293,7 +293,7 @@ try {
     $_SESSION['email_client']                = $email;
     setcookie('saveur_cart', '', time() - 3600, '/');
 
-    header('Location: confirmation.php');
+    header('Location: confirmation');
     exit();
 
 } catch (PDOException $e) {
@@ -302,6 +302,6 @@ try {
     }
     error_log('Erreur commande: ' . $e->getMessage());
     $_SESSION['erreur_commande'] = "Une erreur technique est survenue. Veuillez réessayer.";
-    header('Location: checkout.php');
+    header('Location: checkout');
     exit();
 }

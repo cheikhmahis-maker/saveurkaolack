@@ -50,7 +50,7 @@ require_once 'includes/header.php';
         <p>
             Saveur Kaolack est une plateforme qui met en relation des clients et des restaurants partenaires de Kaolack.
             Les plats sont préparés, vendus et livrés par les restaurants, qui sont des entreprises indépendantes.
-            Le fonctionnement du service est détaillé dans nos <a href="<?php echo BASE_URL; ?>conditions_utilisation.php">conditions d'utilisation</a>.
+            Le fonctionnement du service est détaillé dans nos <a href="<?php echo BASE_URL; ?>conditions_utilisation">conditions d'utilisation</a>.
         </p>
 
         <h2>Propriété intellectuelle</h2>
@@ -66,7 +66,7 @@ require_once 'includes/header.php';
         <h2>Données personnelles</h2>
         <p>
             Pour savoir quelles informations nous collectons et comment exercer vos droits,
-            consultez notre <a href="<?php echo BASE_URL; ?>confidentialite.php">politique de confidentialité</a>.
+            consultez notre <a href="<?php echo BASE_URL; ?>confidentialite">politique de confidentialité</a>.
         </p>
 
         <h2>Contact</h2>

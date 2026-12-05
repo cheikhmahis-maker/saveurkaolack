@@ -9,8 +9,23 @@ require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 require_once 'includes/geo.php';
 
-// Récupérer l'ID du restaurant
-$restaurant_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+// Retrouver le restaurant. Adresse normale : /restaurant/beckaye (le .htaccess
+// transmet « beckaye » dans slug). Les anciennes adresses restaurant.php?id=4
+// renvoient définitivement (301) vers la nouvelle, pour Google et les liens partagés.
+$restaurant_id = 0;
+if (isset($_GET['slug']) && is_string($_GET['slug'])) {
+    $restaurant_id = idRestaurantDepuisSlug(strtolower($_GET['slug']));
+    if ($restaurant_id > 0 && $_GET['slug'] !== slugsRestaurants()[$restaurant_id]) {
+        header('Location: ' . urlRestaurant($restaurant_id), true, 301); // ex. /restaurant/Beckaye
+        exit;
+    }
+} elseif (isset($_GET['id'])) {
+    $restaurant_id = (int) $_GET['id'];
+    if (isset(slugsRestaurants()[$restaurant_id])) {
+        header('Location: ' . urlRestaurant($restaurant_id), true, 301);
+        exit;
+    }
+}
 
 // Détecter le restaurant actuellement dans le panier
 $cart_restaurant_id  = 0;
@@ -22,7 +37,7 @@ if (!empty($_SESSION['cart'])) {
 }
 
 if ($restaurant_id <= 0) {
-    header('Location: restaurants.php');
+    header('Location: ' . BASE_URL . 'restaurants');
     exit;
 }
 
@@ -45,7 +60,7 @@ try {
     assurerSchemaGeo($pdo);
 
     if (!$restaurant) {
-        header('Location: restaurants.php');
+        header('Location: ' . BASE_URL . 'restaurants');
         exit;
     }
     
@@ -94,7 +109,7 @@ try {
     }
     
 } catch (PDOException $e) {
-    header('Location: restaurants.php');
+    header('Location: ' . BASE_URL . 'restaurants');
     exit;
 }
 
@@ -116,6 +131,7 @@ $jsonLdRestaurant = [
     '@context'  => 'https://schema.org',
     '@type'     => 'Restaurant',
     'name'      => $restaurant['nom'],
+    'url'       => urlRestaurant((int) $restaurant['id']),
     'image'     => $pageImage,
     'telephone' => $restaurant['telephone'] ?: null,
     'servesCuisine' => $restaurant['categorie_nom'] ?? null,
@@ -282,7 +298,7 @@ $jsonLdRestaurant = array_filter($jsonLdRestaurant, fn($v) => $v !== null);
                                         <?php echo number_format($plat['prix'], 0, ',', ' '); ?> F
                                     </span>
                                 </div>
-                                <a href="panier.php?add=<?php echo $plat['id']; ?>"
+                                <a href="<?php echo BASE_URL; ?>panier?add=<?php echo $plat['id']; ?>"
                                    class="btn-ajouter mt-2 inline-flex h-10 items-center gap-2 rounded-lg bg-[hsl(14_72%_46%)] px-4 text-white text-sm font-medium hover:bg-[hsl(14_72%_40%)] transition-colors <?php echo !$isOpen ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''; ?>"
                                    data-restaurant-id="<?php echo $restaurant_id; ?>"
                                    data-restaurant-nom="<?php echo htmlspecialchars($restaurant['nom'], ENT_QUOTES, 'UTF-8'); ?>">

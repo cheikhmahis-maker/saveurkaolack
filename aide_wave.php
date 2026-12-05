@@ -12,7 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
-    header('Location: connexion.php');
+    header('Location: connexion');
     exit();
 }
 
@@ -32,7 +32,7 @@ require_once 'includes/header.php';
 
 <div class="container mx-auto px-4 max-w-3xl py-10">
 
-    <a href="dashboard_resto.php" class="inline-flex items-center gap-2 text-sm text-[hsl(25_15%_42%)] hover:text-[hsl(14_72%_46%)] mb-6">
+    <a href="dashboard_resto" class="inline-flex items-center gap-2 text-sm text-[hsl(25_15%_42%)] hover:text-[hsl(14_72%_46%)] mb-6">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
         </svg>
@@ -219,7 +219,7 @@ require_once 'includes/header.php';
                         <span>Collez votre clé API dans le champ et cliquez <strong>"Enregistrer"</strong></span>
                     </li>
                 </ol>
-                <a href="modifier_restaurant.php#wave"
+                <a href="modifier_restaurant#wave"
                    class="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-[hsl(14_72%_46%)] px-6 py-3 text-white font-semibold hover:bg-[hsl(14_72%_40%)] transition-colors">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -233,7 +233,7 @@ require_once 'includes/header.php';
                     </svg>
                     <p class="text-sm font-medium">Votre clé Wave est enregistrée. Le paiement Wave est actif pour vos clients.</p>
                 </div>
-                <a href="modifier_restaurant.php"
+                <a href="modifier_restaurant"
                    class="mt-2 inline-flex items-center gap-2 rounded-xl border border-green-300 bg-white px-4 py-2 text-sm text-green-700 font-medium hover:bg-green-50 transition-colors">
                     Modifier ma clé Wave
                 </a>

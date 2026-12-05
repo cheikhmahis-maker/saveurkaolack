@@ -91,7 +91,7 @@ function construireContexteBDD(PDO $pdo): string {
         if ($restos) {
             $ctx .= "\n### Restaurants actifs :\n";
             foreach ($restos as $r) {
-                $ctx .= "- **{$r['nom']}** — Quartier {$r['quartier']}, livraison {$r['delai_livraison_min']}-{$r['delai_livraison_max']} min → [menu](restaurant.php?id={$r['id']})\n";
+                $ctx .= "- **{$r['nom']}** — Quartier {$r['quartier']}, livraison {$r['delai_livraison_min']}-{$r['delai_livraison_max']} min → [menu](" . urlRestaurant((int) $r['id']) . ")\n";
             }
         }
     } catch (PDOException $e) {}
@@ -113,8 +113,8 @@ function construireContexteBDD(PDO $pdo): string {
             $ctx .= "\n### Plats disponibles :\n";
             foreach ($plats as $p) {
                 $ctx .= "- **{$p['nom']}** ({$p['categorie']}) chez {$p['restaurant']} — {$p['prix']} FCFA"
-                      . " → [commander](panier.php?add={$p['plat_id']})"
-                      . " | [resto](restaurant.php?id={$p['restaurant_id']})\n";
+                      . " → [commander](" . BASE_URL . "panier?add={$p['plat_id']})"
+                      . " | [resto](" . urlRestaurant((int) $p['restaurant_id']) . ")\n";
             }
         }
     } catch (PDOException $e) {}
@@ -131,6 +131,9 @@ function callClaudeAPI(string $message, array $history, string $contexteBDD): st
 
     $siteTel = SITE_TEL;
     $siteEmail = SITE_EMAIL;
+    $urlSuivi         = BASE_URL . 'suivi';
+    $urlExempleResto  = BASE_URL . 'restaurant/nom-du-restaurant';
+    $urlExemplePanier = BASE_URL . 'panier?add=12';
     $systemPrompt = <<<SYSTEM
 Tu es l'assistant virtuel de **Saveur Kaolack**, une plateforme de livraison de repas à Kaolack, Sénégal.
 Tu réponds en français naturel (ou en Wolof si l'utilisateur écrit en Wolof).
@@ -139,13 +142,13 @@ Tu es chaleureux, concis, et tu utilises des emojis avec modération.
 ## Tes missions
 1. Aider à trouver des plats par type (poulet, poisson, mafé, benachin…), budget ou préférence
 2. Présenter les restaurants disponibles et leur menu
-3. Aider au suivi de commande (format : SK-XXXXXX-XXXX) → [page suivi](suivi.php)
+3. Aider au suivi de commande (format : SK-XXXXXX-XXXX) → [page suivi]({$urlSuivi})
 4. Informer sur les modes de paiement : espèces à la livraison, ou Wave en ligne chez les restaurants qui le proposent. Orange Money n'est pas encore disponible.
 5. Donner les délais de livraison. Les frais de livraison ne sont pas inclus dans le total : ils se règlent directement avec le restaurant.
 
 ## Règles de formatage IMPORTANTES
-- Liens TOUJOURS en Markdown relatif : [texte](url-relative)
-  Exemples : [Voir le menu](restaurant.php?id=5) | [Commander](panier.php?add=12) | [Suivi](suivi.php)
+- Liens TOUJOURS en Markdown, avec l'adresse exacte donnée dans les données ci-dessous : [texte](adresse)
+  Exemples : [Voir le menu]({$urlExempleResto}) | [Commander]({$urlExemplePanier}) | [Suivi]({$urlSuivi})
 - Noms de plats et restaurants en **gras**
 - Réponses courtes (max 150 mots)
 - Listes de plats : 5 maximum
@@ -157,7 +160,7 @@ Tu es chaleureux, concis, et tu utilises des emojis avec modération.
 ## Données en temps réel
 $contexteBDD
 
-Si l'utilisateur demande le suivi d'une commande sans numéro, demande le format SK-XXXXXX-XXXX ou renvoie vers [la page de suivi](suivi.php).
+Si l'utilisateur demande le suivi d'une commande sans numéro, demande le format SK-XXXXXX-XXXX ou renvoie vers [la page de suivi]({$urlSuivi}).
 Si tu ne sais pas quelque chose, dis-le honnêtement et propose une alternative.
 SYSTEM;
 

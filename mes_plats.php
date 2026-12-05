@@ -13,7 +13,7 @@ require_once 'includes/fonctions.php';
 
 // Vérifier connexion et rôle restaurant
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'restaurant') {
-    header('Location: connexion.php');
+    header('Location: connexion');
     exit();
 }
 
@@ -182,7 +182,7 @@ require_once 'includes/header.php';
             <h1 class="font-display text-3xl font-bold text-[hsl(20_30%_14%)]">Mes Plats</h1>
             <p class="text-[hsl(25_15%_42%)]">Gérez votre menu : ajoutez, modifiez ou supprimez des plats</p>
         </div>
-        <a href="dashboard_resto.php" class="text-[hsl(14_72%_46%)] hover:underline">← Retour au dashboard</a>
+        <a href="dashboard_resto" class="text-[hsl(14_72%_46%)] hover:underline">← Retour au dashboard</a>
     </div>
 
     <?php if ($message): ?>

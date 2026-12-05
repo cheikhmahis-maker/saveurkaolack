@@ -20,5 +20,5 @@ if (isset($_COOKIE[session_name()])) {
 session_destroy();
 
 // Rediriger vers la connexion
-header('Location: connexion.php?deconnexion=1');
+header('Location: connexion?deconnexion=1');
 exit();

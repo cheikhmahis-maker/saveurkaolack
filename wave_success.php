@@ -18,7 +18,7 @@ $wave_session_id = trim($_GET['wave_session_id'] ?? '');
 $numero_hint     = trim($_GET['numero'] ?? '');
 
 if (empty($wave_session_id)) {
-    header('Location: index.php');
+    header('Location: ' . BASE_URL);
     exit();
 }
 
@@ -47,7 +47,7 @@ $session_wave = verifierSessionWave($wave_session_id, $wave_api_key);
 
 if (!$session_wave || ($session_wave['payment_status'] ?? '') !== 'succeeded') {
     $numero = urlencode($_SESSION['wave_numero_tracking'] ?? $numero_hint);
-    header('Location: wave_error.php?raison=echec&numero=' . $numero);
+    header('Location: wave_error?raison=echec&numero=' . $numero);
     exit();
 }
 
@@ -55,7 +55,7 @@ if (!$session_wave || ($session_wave['payment_status'] ?? '') !== 'succeeded') {
 $numero_tracking = $session_wave['client_reference'] ?? '';
 
 if (empty($numero_tracking)) {
-    header('Location: wave_error.php?raison=introuvable');
+    header('Location: wave_error?raison=introuvable');
     exit();
 }
 
@@ -68,7 +68,7 @@ try {
     $commande = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$commande || $commande['mode_paiement'] !== 'wave') {
-        header('Location: wave_error.php?raison=introuvable');
+        header('Location: wave_error?raison=introuvable');
         exit();
     }
 
@@ -86,7 +86,7 @@ try {
         $_SESSION['derniere_commande_id']      = $commande['id'];
         $_SESSION['email_confirmation_envoye'] = false;
         $_SESSION['email_client']              = '';
-        header('Location: confirmation.php');
+        header('Location: confirmation');
         exit();
     }
 
@@ -149,10 +149,10 @@ try {
     $_SESSION['paiement_wave_confirme']      = true;
     unset($_SESSION['wave_api_key'], $_SESSION['wave_numero_tracking'], $_SESSION['wave_commande_id']);
 
-    header('Location: confirmation.php');
+    header('Location: confirmation');
     exit();
 
 } catch (PDOException $e) {
-    header('Location: wave_error.php?raison=erreur_serveur');
+    header('Location: wave_error?raison=erreur_serveur');
     exit();
 }

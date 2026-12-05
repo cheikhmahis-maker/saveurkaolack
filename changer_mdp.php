@@ -13,7 +13,7 @@ require_once 'includes/fonctions.php';
 
 // Vérifier connexion (tous rôles : client, restaurant, admin)
 if (empty($_SESSION['id']) || empty($_SESSION['role'])) {
-    header('Location: connexion.php');
+    header('Location: connexion');
     exit();
 }
 
@@ -24,9 +24,9 @@ $table = 'utilisateurs';
 
 // Lien de retour et libellés adaptés au rôle connecté
 $retourUrl = match ($user_role) {
-    'admin'      => 'admin/index.php',
-    'restaurant' => 'dashboard_resto.php',
-    default      => 'profil_client.php',
+    'admin'      => 'admin/',
+    'restaurant' => 'dashboard_resto',
+    default      => 'profil_client',
 };
 $sousTitre = match ($user_role) {
     'admin'      => 'Sécurisez votre compte administrateur',

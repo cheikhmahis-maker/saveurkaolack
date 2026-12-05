@@ -14,20 +14,35 @@
     RewriteCond %{HTTP_HOST} !^localhost
     RewriteCond %{HTTP_HOST} !^127\.0\.0\.1
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # ─── Adresses propres, sans « .php » ─────────────────────────────────
+    # ex. saveurkaolack.com/restaurants, saveurkaolack.com/restaurant/beckaye
+
+    # Dossier du site : « / » en ligne, « /saveur-php/ » sur l'ordinateur
+    RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=SK_BASE:%1]
+
+    # Anciennes adresses en .php (liens partagés, Google) → nouvelle adresse, pour toujours (301).
+    # Seulement quand on ouvre une page (GET) : un formulaire envoyé n'est jamais redirigé.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*\.php[?\s]
+    RewriteRule ^(.*/)?index\.php$ %{ENV:SK_BASE}$1 [R=301,L]
+
+    # (sauf services internes, plan du site, page 404, et page restaurant :
+    #  celle-ci renvoie elle-même vers /restaurant/nom-du-restaurant)
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^?\s]*\.php[?\s]
+    RewriteCond $1 !(^|/)(ajax/.*|chatbot_api|sitemap|404|restaurant)$
+    RewriteRule ^(.+)\.php$ %{ENV:SK_BASE}$1 [R=301,L]
+
+    # Page d'un restaurant : /restaurant/beckaye
+    RewriteRule ^restaurant/([A-Za-z0-9-]+)/?$ restaurant.php?slug=$1 [L,QSA]
+
+    # Autres pages : /restaurants → restaurants.php, /admin/commandes → admin/commandes.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^(.+)$ $1.php [L]
 </IfModule>
-
-# Activer le moteur de réécriture
-# RewriteEngine On
-
-# Base du répertoire
-# RewriteBase /saveur-php/
-
-# Ne pas réécrire les fichiers et dossiers existants
-# RewriteCond %{REQUEST_FILENAME} !-f
-# RewriteCond %{REQUEST_FILENAME} !-d
-
-# Réécrire les URLs sans extension .php
-# RewriteRule ^([^/]+)/?$ $1.php [L]
 
 # Page 404 personnalisée
 ErrorDocument 404 /404.php

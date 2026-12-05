@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'admin') {
-    header('Location: ../connexion.php');
+    header('Location: ../connexion');
     exit();
 }
 

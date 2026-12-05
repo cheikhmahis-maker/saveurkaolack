@@ -142,12 +142,14 @@ function enregistrerVisite(PDO $pdo, string $type = 'vue', array $details = []):
             return;
         }
 
-        $page = substr(basename((string) ($_SERVER['PHP_SELF'] ?? 'inconnue'), '.php'), 0, 40);
+        // Nom du vrai fichier (la page a pu être ouverte par son adresse propre, ex. /restaurant/beckaye)
+        $page = substr(basename((string) ($_SERVER['SCRIPT_FILENAME'] ?? $_SERVER['PHP_SELF'] ?? 'inconnue'), '.php'), 0, 40);
         $restaurantId = (int) ($details['restaurant_id'] ?? 0);
         $platId       = (int) ($details['plat_id'] ?? 0);
         $recherche    = null;
         if ($type === 'vue' && $page === 'restaurant') {
-            $restaurantId = (int) ($_GET['id'] ?? 0);
+            // restaurant.php a retrouvé le restaurant à partir de son adresse (/restaurant/beckaye)
+            $restaurantId = (int) ($GLOBALS['restaurant_id'] ?? $_GET['id'] ?? 0);
         }
         if ($type === 'vue' && $page === 'restaurants' && trim((string) ($_GET['q'] ?? '')) !== '') {
             $recherche = mb_substr(mb_strtolower(trim((string) $_GET['q'])), 0, 60);

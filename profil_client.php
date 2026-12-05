@@ -13,8 +13,8 @@ require_once 'includes/fonctions.php';
 
 // Vérifier connexion client
 if (empty($_SESSION['id']) || $_SESSION['role'] !== 'client') {
-    $_SESSION['redirect_after_login'] = 'profil_client.php';
-    header('Location: connexion.php');
+    $_SESSION['redirect_after_login'] = 'profil_client';
+    header('Location: connexion');
     exit();
 }
 
@@ -91,7 +91,7 @@ try {
                     setcookie(session_name(), '', time() - 3600, '/');
                 }
                 session_destroy();
-                header('Location: connexion.php?compte_supprime=1');
+                header('Location: connexion?compte_supprime=1');
                 exit();
             }
         }
@@ -103,7 +103,7 @@ try {
     $client = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$client) {
         // Compte introuvable (supprimé entre-temps) : on déconnecte
-        header('Location: deconnexion.php');
+        header('Location: deconnexion');
         exit();
     }
 
@@ -207,10 +207,10 @@ require_once 'includes/header.php';
         <div class="p-8 text-center">
             <div class="text-6xl mb-4">🛒</div>
             <p class="text-[hsl(25_15%_42%)] mb-4">Vous n'avez pas encore passé de commande avec ce compte</p>
-            <a href="plats.php" class="inline-block bg-[hsl(14_72%_46%)] text-white px-6 py-2 rounded-xl hover:bg-[hsl(14_72%_40%)]">
+            <a href="plats" class="inline-block bg-[hsl(14_72%_46%)] text-white px-6 py-2 rounded-xl hover:bg-[hsl(14_72%_40%)]">
                 Commander maintenant
             </a>
-            <p class="mt-4 text-xs text-[hsl(25_15%_42%)]">Une commande passée sans compte ? Retrouvez-la avec son code sur la page <a href="suivi.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">Suivre ma commande</a>.</p>
+            <p class="mt-4 text-xs text-[hsl(25_15%_42%)]">Une commande passée sans compte ? Retrouvez-la avec son code sur la page <a href="suivi" class="font-medium text-[hsl(14_72%_46%)] hover:underline">Suivre ma commande</a>.</p>
         </div>
         <?php else: ?>
         <div class="divide-y divide-[hsl(30_25%_86%)]">
@@ -262,13 +262,13 @@ require_once 'includes/header.php';
 
                     <!-- Actions -->
                     <div class="flex flex-col gap-2">
-                        <a href="suivi.php?code=<?php echo htmlspecialchars($numero); ?>"
+                        <a href="suivi?code=<?php echo htmlspecialchars($numero); ?>"
                            class="text-xs bg-[hsl(14_72%_46%)] text-white px-3 py-1.5 rounded-lg hover:bg-[hsl(14_72%_40%)] text-center">
                             Suivre
                         </a>
 
                         <?php if ($commande['statut'] === 'livree'): ?>
-                        <a href="suivi.php?code=<?php echo htmlspecialchars($numero); ?>#avis"
+                        <a href="suivi?code=<?php echo htmlspecialchars($numero); ?>#avis"
                            class="text-xs border border-[hsl(30_25%_86%)] text-[hsl(20_30%_14%)] px-3 py-1.5 rounded-lg hover:bg-[hsl(36_78%_92%)] text-center">
                             ⭐ Avis
                         </a>
@@ -286,7 +286,7 @@ require_once 'includes/header.php';
         <h2 class="font-display text-xl font-bold text-[hsl(20_30%_14%)]">👤 Mes informations</h2>
         <p class="text-sm text-[hsl(25_15%_42%)] mt-1">Votre téléphone, votre adresse et votre quartier remplissent automatiquement vos prochaines commandes.</p>
 
-        <form method="POST" action="profil_client.php#infos" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form method="POST" action="profil_client#infos" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <?php echo champTokenCSRF(); ?>
             <input type="hidden" name="action" value="modifier_infos">
 
@@ -311,7 +311,7 @@ require_once 'includes/header.php';
                 <input type="text" id="adresse" name="adresse" maxlength="255" placeholder="Rue, repère (près de la mosquée, du marché…)" value="<?php echo htmlspecialchars($client['adresse'] ?? ''); ?>" class="<?php echo $champ; ?>">
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
-                <a href="changer_mdp.php" class="text-sm text-[hsl(14_72%_46%)] hover:underline">🔒 Changer mon email ou mon mot de passe</a>
+                <a href="changer_mdp" class="text-sm text-[hsl(14_72%_46%)] hover:underline">🔒 Changer mon email ou mon mot de passe</a>
                 <button type="submit" class="rounded-xl bg-[hsl(14_72%_46%)] px-5 py-2 font-medium text-white hover:bg-[hsl(14_72%_40%)] transition-colors">
                     Enregistrer
                 </button>
@@ -321,11 +321,11 @@ require_once 'includes/header.php';
 
     <!-- Actions rapides -->
     <div class="mt-6 flex gap-4">
-        <a href="changer_mdp.php" class="flex-1 bg-white rounded-xl p-4 border border-[hsl(30_25%_86%)] hover:border-[hsl(14_72%_46%)] transition-colors text-center">
+        <a href="changer_mdp" class="flex-1 bg-white rounded-xl p-4 border border-[hsl(30_25%_86%)] hover:border-[hsl(14_72%_46%)] transition-colors text-center">
             <div class="text-2xl mb-1">🔒</div>
             <div class="text-sm font-medium">Changer mot de passe</div>
         </a>
-        <a href="plats.php" class="flex-1 bg-white rounded-xl p-4 border border-[hsl(30_25%_86%)] hover:border-[hsl(14_72%_46%)] transition-colors text-center">
+        <a href="plats" class="flex-1 bg-white rounded-xl p-4 border border-[hsl(30_25%_86%)] hover:border-[hsl(14_72%_46%)] transition-colors text-center">
             <div class="text-2xl mb-1">🛒</div>
             <div class="text-sm font-medium">Nouvelle commande</div>
         </a>
@@ -343,7 +343,7 @@ require_once 'includes/header.php';
         <?php if (count($commandes_en_cours) > 0): ?>
         <p class="mt-4 text-sm font-medium text-red-700">Vous avez une commande en cours : vous pourrez supprimer votre compte une fois qu'elle sera livrée ou annulée.</p>
         <?php else: ?>
-        <form method="POST" action="profil_client.php#supprimer" class="mt-5 space-y-3" onsubmit="return confirm('Supprimer définitivement votre compte ? Cette action est irréversible.');">
+        <form method="POST" action="profil_client#supprimer" class="mt-5 space-y-3" onsubmit="return confirm('Supprimer définitivement votre compte ? Cette action est irréversible.');">
             <?php echo champTokenCSRF(); ?>
             <input type="hidden" name="action" value="supprimer_compte">
             <div class="max-w-sm">

@@ -68,7 +68,7 @@ function envoyerEmailRestaurant(
     $carte_html     = $lien_carte
         ? "<p style='margin:10px 0 0;'><a href='" . htmlspecialchars($lien_carte) . "' style='display:inline-block;background:#16a34a;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:bold;'>🗺️ Voir le point de livraison sur la carte</a></p>"
         : '';
-    $url_dashboard  = BASE_URL . 'commandes.php';
+    $url_dashboard  = BASE_URL . 'commandes';
     $sujet          = "🔔 Nouvelle commande #{$numero_tracking} — " . htmlspecialchars($nom_resto);
     $telLien        = formatTelLien($telephone);
 
@@ -227,7 +227,7 @@ function envoyerEmailIdentifiantsRestaurant(
     }
 
     $nom_safe = htmlspecialchars($nom_resto);
-    $url_connexion = BASE_URL . 'connexion.php';
+    $url_connexion = BASE_URL . 'connexion';
     $jours_essai = DUREE_ESSAI_JOURS; // fonctions.php
 
     $html = <<<HTML
@@ -325,7 +325,7 @@ function envoyerEmailDecisionRestaurant(string $nom_resto, string $email_resto, 
                     . "<p>Si vous pensez qu'il s'agit d'une erreur, ou si vous souhaitez revenir sur le site, contactez-nous.</p>";
             break;
         case 'reactive':
-            $lien   = htmlspecialchars(BASE_URL . 'connexion.php', ENT_QUOTES, 'UTF-8');
+            $lien   = htmlspecialchars(BASE_URL . 'connexion', ENT_QUOTES, 'UTF-8');
             $sujet  = "Votre restaurant est de nouveau en ligne sur Saveur Kaolack";
             $titre  = "🎉 De nouveau en ligne !";
             $corps  = "<p>Bonne nouvelle : votre restaurant <strong>{$nom}</strong> est <strong>de nouveau en ligne</strong> sur Saveur Kaolack.</p>"
@@ -478,7 +478,7 @@ function preparerNotificationStatut(array $commande, string $statut, string $res
 
     $prenom     = trim((string) ($info['prenom'] ?? ''));
     $salutation = $prenom !== '' ? "Bonjour $prenom," : 'Bonjour,';
-    $lienSuivi  = BASE_URL . 'suivi.php?token=' . urlencode($numero);
+    $lienSuivi  = BASE_URL . 'suivi?token=' . urlencode($numero);
 
     // Email : celui donné à la commande, sinon celui du compte client
     $email = '';
@@ -648,7 +648,7 @@ function notifierRestaurantAnnulationClient(PDO $pdo, string $numeroTracking): v
         <ul style="margin:0 0 12px;padding-left:20px;">' . $lignes_html . '</ul>
         <p style="margin:0;color:#555;">Total : ' . $h($total) . ' FCFA</p>
         <div style="text-align:center;margin:28px 0 0;">
-            <a href="' . $h(BASE_URL . 'commandes.php') . '" style="background:#c0392b;color:#fff;padding:12px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Voir mes commandes</a>
+            <a href="' . $h(BASE_URL . 'commandes') . '" style="background:#c0392b;color:#fff;padding:12px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Voir mes commandes</a>
         </div>
     </div>
     <div style="padding:12px 24px;background:#f9f5f0;border-top:1px solid #f0e8df;text-align:center;font-size:12px;color:#aaa;">
@@ -663,7 +663,7 @@ function notifierRestaurantAnnulationClient(PDO $pdo, string $numeroTracking): v
                 $mail->addAddress($email, $resto);
                 $mail->Subject = $sujet;
                 $mail->Body    = $html;
-                $mail->AltBody = "$client a annulé sa commande #$numero avant que vous la validiez. Ne la préparez pas.\n\n{$lignes_texte}Total : $total FCFA\n\n" . BASE_URL . 'commandes.php';
+                $mail->AltBody = "$client a annulé sa commande #$numero avant que vous la validiez. Ne la préparez pas.\n\n{$lignes_texte}Total : $total FCFA\n\n" . BASE_URL . 'commandes';
                 $mail->send();
             }
         } catch (Exception $e) {
@@ -767,7 +767,7 @@ function envoyerNotificationPush(array $restaurant, string $titre, string $corps
         'message' => [
             'token'        => $token,
             'notification' => ['title' => $titre, 'body' => $corps],
-            'webpush'      => ['fcm_options' => ['link' => BASE_URL . 'commandes.php']],
+            'webpush'      => ['fcm_options' => ['link' => BASE_URL . 'commandes']],
         ],
     ];
 

@@ -103,7 +103,7 @@ require_once 'includes/header.php';
                         <span class="font-medium">Succès !</span>
                     </div>
                     <p class="mt-2 text-sm"><?php echo htmlspecialchars($succes); ?></p>
-                    <a href="connexion.php" class="mt-4 inline-block text-[hsl(14_72%_46%)] hover:underline">
+                    <a href="connexion" class="mt-4 inline-block text-[hsl(14_72%_46%)] hover:underline">
                         Se connecter avec le nouveau mot de passe →
                     </a>
                 </div>
@@ -162,7 +162,7 @@ require_once 'includes/header.php';
                         <span class="font-medium">Lien invalide</span>
                     </div>
                     <p class="mt-2 text-sm"><?php echo htmlspecialchars($erreur); ?></p>
-                    <a href="mot_de_passe_oublie.php" class="mt-4 inline-block text-[hsl(14_72%_46%)] hover:underline">
+                    <a href="mot_de_passe_oublie" class="mt-4 inline-block text-[hsl(14_72%_46%)] hover:underline">
                         Faire une nouvelle demande →
                     </a>
                 </div>

@@ -197,8 +197,8 @@ require_once 'includes/header.php';
                 <textarea id="msg" name="msg" rows="4" class="mt-1.5 w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-3 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20" placeholder="Spécialités, horaires, capacité…"></textarea>
             </div>
             <p class="text-xs text-[hsl(25_15%_42%)]">
-                En envoyant votre demande, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
-                (partie « Restaurants partenaires ») et notre <a href="<?php echo BASE_URL; ?>confidentialite.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
+                En envoyant votre demande, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
+                (partie « Restaurants partenaires ») et notre <a href="<?php echo BASE_URL; ?>confidentialite" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
             </p>
             <button type="submit" class="h-12 w-full rounded-2xl bg-gradient-warm text-[hsl(38_60%_97%)] text-base font-medium shadow-warm hover:opacity-90 transition-opacity">
                 Envoyer ma demande

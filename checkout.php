@@ -18,7 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Vérifier que le panier n'est pas vide
 if (empty($_SESSION['cart'])) {
-    header('Location: panier.php');
+    header('Location: panier');
     exit();
 }
 
@@ -55,7 +55,7 @@ try {
 // Revalider que le restaurant est toujours disponible (a pu changer depuis l'ajout au panier)
 if (!$restaurant || $restaurant['statut'] !== 'actif' || !restaurantEnRegle($restaurant)) {
     $_SESSION['erreur_commande'] = "Ce restaurant n'est plus disponible. Veuillez choisir un autre restaurant.";
-    header('Location: panier.php');
+    header('Location: panier');
     exit();
 }
 
@@ -145,13 +145,13 @@ require_once 'includes/header.php';
                 <!-- Bannière invité -->
                 <div class="mb-4 flex items-center justify-between rounded-xl bg-[hsl(14_72%_46%)]/8 border border-[hsl(14_72%_46%)]/20 px-4 py-3">
                     <p class="text-sm text-[hsl(20_30%_14%)]">Vous avez déjà un compte ?
-                        <a href="connexion.php?redirect=checkout" class="font-semibold text-[hsl(14_72%_46%)] hover:underline">Connectez-vous</a>
+                        <a href="connexion?redirect=checkout" class="font-semibold text-[hsl(14_72%_46%)] hover:underline">Connectez-vous</a>
                         pour aller encore plus vite.
                     </p>
                 </div>
                 <?php endif; ?>
 
-                <form id="form-commande" method="POST" action="traiter_commande.php" class="space-y-4">
+                <form id="form-commande" method="POST" action="traiter_commande" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                     <input type="hidden" name="mode" value="<?php echo $mode; ?>">
                     <input type="hidden" name="restaurant_id" value="<?php echo $restaurantId; ?>">
@@ -320,8 +320,8 @@ require_once 'includes/header.php';
                     </button>
 
                     <p class="text-center text-xs text-[hsl(25_15%_42%)]">
-                        En commandant, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
-                        et notre <a href="<?php echo BASE_URL; ?>confidentialite.php" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
+                        En commandant, vous acceptez nos <a href="<?php echo BASE_URL; ?>conditions_utilisation" class="font-medium text-[hsl(14_72%_46%)] hover:underline">conditions d'utilisation</a>
+                        et notre <a href="<?php echo BASE_URL; ?>confidentialite" class="font-medium text-[hsl(14_72%_46%)] hover:underline">politique de confidentialité</a>.
                     </p>
 
                     <!-- Message rassurant -->
@@ -337,7 +337,7 @@ require_once 'includes/header.php';
             <!-- Lien vers profil -->
             <div class="text-center">
                 <p class="text-sm text-[hsl(25_15%_42%)]">
-                    <a href="profil_client.php" class="font-semibold text-[hsl(14_72%_46%)] hover:underline">
+                    <a href="profil_client" class="font-semibold text-[hsl(14_72%_46%)] hover:underline">
                         📋 Voir mes commandes précédentes
                     </a>
                 </p>
