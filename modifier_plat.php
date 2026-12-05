@@ -65,33 +65,35 @@ try {
         } else {
             // Gérer l'upload de nouvelle photo
             $photo = $plat['photo'];
-            if (!empty($_FILES['photo']['tmp_name']) && $_FILES['photo']['error'] === 0) {
-                $resultat = uploadImageSecurise($_FILES['photo'], 'uploads/plats/', 1200, 900, 2097152);
-                if (isset($resultat['filename'])) {
-                    if ($photo && file_exists('uploads/plats/' . $photo)) {
-                        unlink('uploads/plats/' . $photo);
-                    }
-                    $photo = $resultat['filename'];
+            $nouvellePhoto = null;
+            if (photoChoisie('photo')) {
+                $resultat = uploadImageSecurise($_FILES['photo'], 'uploads/plats/', 1200, 900);
+                if ($resultat['success']) {
+                    $nouvellePhoto = $resultat['filename'];
                 } else {
-                    $erreur = "Erreur upload photo : " . ($resultat['error'] ?? 'Erreur inconnue');
+                    $erreur = "Rien n'a été modifié, à cause de la photo : " . $resultat['error'];
                 }
             }
 
             if (empty($erreur)) {
-            $stmt = $pdo->prepare("
-                UPDATE plats
-                SET nom = ?, description = ?, prix = ?, categorie = ?, photo = ?, disponible = ?
-                WHERE id = ? AND restaurant_id = ?
-            ");
-            $stmt->execute([$nom, $description, $prix, $categorie, $photo, $disponible, $plat_id, $restaurant['id']]);
+                $stmt = $pdo->prepare("
+                    UPDATE plats
+                    SET nom = ?, description = ?, prix = ?, categorie = ?, photo = ?, disponible = ?
+                    WHERE id = ? AND restaurant_id = ?
+                ");
+                $stmt->execute([$nom, $description, $prix, $categorie, $nouvellePhoto ?? $photo, $disponible, $plat_id, $restaurant['id']]);
+                // L'ancienne photo n'est supprimée qu'une fois la nouvelle bien enregistrée
+                if ($nouvellePhoto !== null) {
+                    supprimerPhotoEtWebp('uploads/plats/', $photo);
+                }
+
+                $succes = 'Plat modifié avec succès !';
+
+                // Recharger le plat
+                $stmt = $pdo->prepare("SELECT * FROM plats WHERE id = ? LIMIT 1");
+                $stmt->execute([$plat_id]);
+                $plat = $stmt->fetch(PDO::FETCH_ASSOC);
             }
-            
-            $succes = 'Plat modifié avec succès !';
-            
-            // Recharger le plat
-            $stmt = $pdo->prepare("SELECT * FROM plats WHERE id = ? LIMIT 1");
-            $stmt->execute([$plat_id]);
-            $plat = $stmt->fetch(PDO::FETCH_ASSOC);
         }
         }
     }
@@ -112,7 +114,7 @@ require_once 'includes/header.php';
     <h1 class="font-display text-2xl font-bold text-[hsl(20_30%_14%)] mb-6">Modifier le plat</h1>
 
     <?php if ($erreur): ?>
-    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700"><?php echo $erreur; ?></div>
+    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700"><?php echo htmlspecialchars($erreur); ?></div>
     <?php endif; ?>
     
     <?php if ($succes): ?>
@@ -185,4 +187,6 @@ require_once 'includes/header.php';
     <?php endif; ?>
 </section>
 
+<!-- Allège les photos de téléphone avant l'envoi -->
+<script src="<?php echo BASE_URL; ?>assets/js/photos.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/js/photos.js'); ?>" defer></script>
 <?php require_once 'includes/footer.php'; ?>

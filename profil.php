@@ -59,34 +59,44 @@ try {
             } else {
 
             // Gérer l'upload de la photo bannière (redimensionnée/compressée, comme les photos de plats)
+            // (les anciennes images ne sont supprimées qu'une fois les nouvelles bien enregistrées)
             $photo_banniere = $restaurant['photo_banniere'] ?? null;
-            if (!empty($_FILES['photo_banniere']['tmp_name']) && $_FILES['photo_banniere']['error'] === 0) {
-                $resultat = uploadImageSecurise($_FILES['photo_banniere'], BANNIERES_PATH, 1600, 900, 2097152);
+            $nouvelleBanniere = null;
+            if (photoChoisie('photo_banniere')) {
+                $resultat = uploadImageSecurise($_FILES['photo_banniere'], BANNIERES_PATH, 1600, 900);
                 if ($resultat['success']) {
-                    if ($photo_banniere && file_exists(BANNIERES_PATH . $photo_banniere)) {
-                        unlink(BANNIERES_PATH . $photo_banniere);
-                    }
-                    $photo_banniere = $resultat['filename'];
+                    $nouvelleBanniere = $resultat['filename'];
                 } else {
-                    $erreur = "Erreur upload bannière : " . $resultat['error'];
+                    $erreur = "Rien n'a été enregistré, à cause de la photo de couverture : " . $resultat['error'];
                 }
             }
 
             // Gérer l'upload du logo (redimensionné/compressé)
             $photo_logo = $restaurant['logo'] ?? null;
-            if (empty($erreur) && !empty($_FILES['photo_logo']['tmp_name']) && $_FILES['photo_logo']['error'] === 0) {
-                $resultat = uploadImageSecurise($_FILES['photo_logo'], LOGOS_PATH, 500, 500, 2097152);
+            $nouveauLogo = null;
+            if (empty($erreur) && photoChoisie('photo_logo')) {
+                $resultat = uploadImageSecurise($_FILES['photo_logo'], LOGOS_PATH, 500, 500);
                 if ($resultat['success']) {
-                    if ($photo_logo && file_exists(LOGOS_PATH . $photo_logo)) {
-                        unlink(LOGOS_PATH . $photo_logo);
-                    }
-                    $photo_logo = $resultat['filename'];
+                    $nouveauLogo = $resultat['filename'];
                 } else {
-                    $erreur = "Erreur upload logo : " . $resultat['error'];
+                    $erreur = "Rien n'a été enregistré, à cause du logo : " . $resultat['error'];
                 }
             }
 
-            if (empty($erreur)) {
+            if (!empty($erreur)) {
+                // Une image refusée : on n'enregistre rien, donc l'autre image déjà reçue ne sert pas
+                supprimerPhotoEtWebp(BANNIERES_PATH, $nouvelleBanniere);
+                supprimerPhotoEtWebp(LOGOS_PATH, $nouveauLogo);
+            } else {
+            $anciennesImages = [];
+            if ($nouvelleBanniere !== null) {
+                $anciennesImages[] = [BANNIERES_PATH, $photo_banniere];
+                $photo_banniere = $nouvelleBanniere;
+            }
+            if ($nouveauLogo !== null) {
+                $anciennesImages[] = [LOGOS_PATH, $photo_logo];
+                $photo_logo = $nouveauLogo;
+            }
             
             // Mettre à jour les infos
             $stmt = $pdo->prepare("UPDATE restaurants SET 
@@ -101,7 +111,10 @@ try {
                 $commande_minimum, $photo_banniere, $photo_logo,
                 $restaurant_id, $_SESSION['id']
             ]);
-            
+            foreach ($anciennesImages as [$dossier, $ancienne]) {
+                supprimerPhotoEtWebp($dossier, $ancienne);
+            }
+
             $message = "Profil mis à jour avec succès !";
             
             // Recharger les données
@@ -274,4 +287,6 @@ require_once 'includes/header.php';
     <?php endif; ?>
 </section>
 
+<!-- Allège les photos de téléphone avant l'envoi -->
+<script src="<?php echo BASE_URL; ?>assets/js/photos.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/js/photos.js'); ?>" defer></script>
 <?php require_once 'includes/footer.php'; ?>

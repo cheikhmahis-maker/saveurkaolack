@@ -844,52 +844,47 @@ function actionAutorisee(PDO $pdo, string $action, string $ip, int $max, int $mi
  * @param string $destination Dossier de destination (ex: 'uploads/plats/')
  * @param int $maxWidth Largeur maximale en pixels
  * @param int $maxHeight Hauteur maximale en pixels  
- * @param int $maxSize Taille maximale en octets (defaut: 2Mo)
+ * @param int $maxSize Taille maximale en octets (defaut: 10 Mo ; les photos de téléphone
+ *                     sont en principe déjà allégées dans le navigateur par assets/js/photos.js)
  * @return array ['success' => bool, 'filename' => string|null, 'error' => string|null]
  */
-function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1200, int $maxHeight = 900, int $maxSize = 2097152): array {
-    // Extensions autorisees
-    $extensionsAutorisees = ['jpg', 'jpeg', 'png', 'webp'];
-    $typesMimeAutorises = ['image/jpeg', 'image/png', 'image/webp'];
-    
-    // Verifier si un fichier a ete upload
-    if (!isset($file['tmp_name']) || empty($file['tmp_name'])) {
-        return ['success' => false, 'filename' => null, 'error' => 'Aucun fichier sélectionné'];
+function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1200, int $maxHeight = 900, int $maxSize = 10485760): array {
+    // Format réel du fichier => extension enregistrée (le nom donné par le téléphone ne compte pas :
+    // une photo « .jfif », « .JPG » ou sans extension est acceptée si c'est vraiment une image)
+    $extensionsParType = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+    // Verifier les erreurs d'upload PHP (avant tout : en cas d'erreur, tmp_name est vide)
+    $codeErreur = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($codeErreur !== UPLOAD_ERR_OK) {
+        $erreurs = [
+            UPLOAD_ERR_INI_SIZE => 'La photo est trop lourde. Choisissez une photo plus petite.',
+            UPLOAD_ERR_FORM_SIZE => 'La photo est trop lourde. Choisissez une photo plus petite.',
+            UPLOAD_ERR_PARTIAL => 'L\'envoi de la photo a été coupé (connexion internet ?). Réessayez.',
+            UPLOAD_ERR_NO_FILE => 'Aucune photo n\'a été envoyée.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Le serveur n\'a pas pu recevoir la photo. Réessayez plus tard.',
+            UPLOAD_ERR_CANT_WRITE => 'Le serveur n\'a pas pu enregistrer la photo. Réessayez plus tard.'
+        ];
+        return ['success' => false, 'filename' => null, 'error' => $erreurs[$codeErreur] ?? 'La photo n\'a pas pu être envoyée. Réessayez.'];
     }
 
-    // Verifier les erreurs d'upload PHP
-    if ($file['error'] !== UPLOAD_ERR_OK) {
-        $erreurs = [
-            UPLOAD_ERR_INI_SIZE => 'Le fichier dépasse la taille autorisée par le serveur',
-            UPLOAD_ERR_FORM_SIZE => 'Le fichier dépasse la taille autorisée par le formulaire',
-            UPLOAD_ERR_PARTIAL => 'Le fichier n\'a été envoyé qu\'en partie',
-            UPLOAD_ERR_NO_FILE => 'Aucun fichier n\'a été envoyé',
-            UPLOAD_ERR_NO_TMP_DIR => 'Dossier temporaire manquant',
-            UPLOAD_ERR_CANT_WRITE => 'Erreur d\'écriture sur le disque'
-        ];
-        return ['success' => false, 'filename' => null, 'error' => $erreurs[$file['error']] ?? 'Erreur d\'envoi inconnue'];
+    // Verifier si un fichier a ete upload
+    if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+        return ['success' => false, 'filename' => null, 'error' => 'Aucune photo n\'a été envoyée.'];
     }
-    
+
     // Verifier la taille du fichier
     if ($file['size'] > $maxSize) {
         $maxSizeMo = round($maxSize / 1048576, 1);
-        return ['success' => false, 'filename' => null, 'error' => "Le fichier est trop lourd (max {$maxSizeMo} Mo)"];
+        return ['success' => false, 'filename' => null, 'error' => "La photo est trop lourde (maximum {$maxSizeMo} Mo). Choisissez une photo plus petite."];
     }
-    
-    // Recuperer l'extension reelle
-    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    
-    // Verifier l'extension
-    if (!in_array($extension, $extensionsAutorisees)) {
-        return ['success' => false, 'filename' => null, 'error' => 'Format non autorisé (jpg, jpeg, png, webp uniquement)'];
-    }
-    
+
     // Verifier le type MIME reel (plus fiable que l'extension)
     $typeMime = mime_content_type($file['tmp_name']);
-    if (!in_array($typeMime, $typesMimeAutorises)) {
-        return ['success' => false, 'filename' => null, 'error' => 'Type de fichier invalide'];
+    if (!isset($extensionsParType[$typeMime])) {
+        return ['success' => false, 'filename' => null, 'error' => 'Ce format de photo n\'est pas accepté. Choisissez une photo JPG, PNG ou WebP.'];
     }
-    
+    $extension = $extensionsParType[$typeMime];
+
     // Verifier les magic bytes (signature de fichier) pour securite supplementaire
     $fichier = fopen($file['tmp_name'], 'rb');
     $bytes = fread($fichier, 8);
@@ -898,7 +893,6 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     // Signatures magiques des images autorisees
     $signatures = [
         'jpg' => [0xFF, 0xD8, 0xFF],
-        'jpeg' => [0xFF, 0xD8, 0xFF],
         'png' => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
         'webp' => [0x52, 0x49, 0x46, 0x46]
     ];
@@ -913,7 +907,7 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     }
     
     if (!$signatureValide) {
-        return ['success' => false, 'filename' => null, 'error' => 'Signature de fichier invalide - ce n\'est pas une vraie image'];
+        return ['success' => false, 'filename' => null, 'error' => 'Ce fichier n\'est pas une vraie photo. Choisissez une photo JPG, PNG ou WebP.'];
     }
     
     // Creer le dossier s'il n'existe pas
@@ -931,7 +925,7 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     if (extension_loaded('gd')) {
         // Redimensionner l'image si necessaire
         if (!redimensionnerImage($file['tmp_name'], $cheminComplet, $maxWidth, $maxHeight, $extension)) {
-            return ['success' => false, 'filename' => null, 'error' => 'Erreur lors du traitement de l\'image'];
+            return ['success' => false, 'filename' => null, 'error' => 'Cette photo n\'a pas pu être lue. Essayez une autre photo.'];
         }
         // Générer une version WebP à côté (plus légère, servie automatiquement quand le navigateur la supporte)
         genererVersionWebP($cheminComplet);
@@ -943,6 +937,44 @@ function uploadImageSecurise(array $file, string $destination, int $maxWidth = 1
     }
     
     return ['success' => true, 'filename' => $nouveauNom, 'error' => null];
+}
+
+/**
+ * Vrai si l'utilisateur a choisi un fichier dans le champ photo du formulaire
+ * (même si l'envoi a échoué : uploadImageSecurise dira alors pourquoi, au lieu d'ignorer la photo).
+ */
+function photoChoisie(string $champ): bool {
+    return isset($_FILES[$champ]['error']) && $_FILES[$champ]['error'] !== UPLOAD_ERR_NO_FILE;
+}
+
+/**
+ * Supprime une ancienne photo remplacée, et sa version .webp créée à côté par genererVersionWebP.
+ */
+function supprimerPhotoEtWebp(string $dossier, ?string $nom): void {
+    if ($nom === null || $nom === '' || basename($nom) !== $nom) {
+        return;
+    }
+    $chemin = rtrim($dossier, '/\\') . '/' . $nom;
+    if (is_file($chemin)) {
+        unlink($chemin);
+    }
+    $cheminWebp = preg_replace('/\.[^.\/]+$/', '.webp', $chemin);
+    if ($cheminWebp !== $chemin && is_file($cheminWebp)) {
+        unlink($cheminWebp);
+    }
+}
+
+/**
+ * Angle (pour imagerotate, sens inverse des aiguilles) qui redresse une photo JPEG
+ * d'après l'orientation notée par le téléphone. 0 si rien à faire ou si l'info manque.
+ */
+function angleRedressementPhoto(string $chemin): int {
+    if (!function_exists('exif_read_data')) {
+        return 0;
+    }
+    $exif = @exif_read_data($chemin);
+    $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+    return [3 => 180, 6 => 270, 8 => 90][$orientation] ?? 0;
 }
 
 /**
@@ -963,37 +995,52 @@ function redimensionnerImage(string $source, string $destination, int $maxWidth,
     }
     
     list($width, $height) = $dimensions;
-    
-    // Calculer les nouvelles dimensions en conservant le ratio
-    if ($width > $maxWidth || $height > $maxHeight) {
-        $ratio = min($maxWidth / $width, $maxHeight / $height);
-        $newWidth = round($width * $ratio);
-        $newHeight = round($height * $ratio);
-    } else {
-        // L'image est deja assez petite, on la copie telle quelle
+
+    // Photo de téléphone tenue de côté : le téléphone note juste « à tourner » dans la photo.
+    // GD ignore cette note, donc on tourne nous-mêmes (sinon le plat apparaît couché).
+    $estJpeg = in_array($extension, ['jpg', 'jpeg'], true);
+    $angle = $estJpeg ? angleRedressementPhoto($source) : 0;
+
+    if ($width <= $maxWidth && $height <= $maxHeight && $angle === 0) {
+        // L'image est deja assez petite et droite, on la copie telle quelle
         return copy($source, $destination);
     }
-    
+
     // Creer l'image source selon le format
     switch ($extension) {
         case 'jpg':
         case 'jpeg':
-            $srcImage = imagecreatefromjpeg($source);
+            $srcImage = @imagecreatefromjpeg($source);
             break;
         case 'png':
-            $srcImage = imagecreatefrompng($source);
+            $srcImage = @imagecreatefrompng($source);
             break;
         case 'webp':
-            $srcImage = imagecreatefromwebp($source);
+            $srcImage = @imagecreatefromwebp($source);
             break;
         default:
             return false;
     }
-    
+
     if (!$srcImage) {
         return false;
     }
-    
+
+    if ($angle !== 0) {
+        $tournee = imagerotate($srcImage, $angle, 0);
+        if ($tournee !== false) {
+            imagedestroy($srcImage);
+            $srcImage = $tournee;
+            $width = imagesx($srcImage);
+            $height = imagesy($srcImage);
+        }
+    }
+
+    // Calculer les nouvelles dimensions en conservant le ratio (jamais agrandir)
+    $ratio = min(1, $maxWidth / $width, $maxHeight / $height);
+    $newWidth = max(1, (int) round($width * $ratio));
+    $newHeight = max(1, (int) round($height * $ratio));
+
     // Creer la nouvelle image vide
     $dstImage = imagecreatetruecolor($newWidth, $newHeight);
     

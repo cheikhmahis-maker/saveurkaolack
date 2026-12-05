@@ -56,12 +56,12 @@ try {
                 
                 // Gérer l'upload de photo de maniere securisee
                 $photo = null;
-                if (!empty($_FILES['photo']['tmp_name']) && $_FILES['photo']['error'] === 0) {
-                    $resultat = uploadImageSecurise($_FILES['photo'], 'uploads/plats/', 1200, 900, 2097152);
+                if (photoChoisie('photo')) {
+                    $resultat = uploadImageSecurise($_FILES['photo'], 'uploads/plats/', 1200, 900);
                     if ($resultat['success']) {
                         $photo = $resultat['filename'];
                     } else {
-                        $erreur = "Erreur upload photo : " . $resultat['error'];
+                        $erreur = "Le plat n'a pas été ajouté, à cause de la photo : " . $resultat['error'];
                     }
                 }
                 
@@ -74,6 +74,7 @@ try {
                     $message = "Plat ajouté avec succès !";
                 } elseif (empty($erreur)) {
                     $erreur = "Le nom et le prix sont obligatoires.";
+                    supprimerPhotoEtWebp('uploads/plats/', $photo); // photo reçue mais plat non ajouté
                 }
             }
             
@@ -99,25 +100,29 @@ try {
                 if ($plat) {
                     // Gérer l'upload de nouvelle photo de maniere securisee
                     $photo = $plat['photo'];
-                    if (!empty($_FILES['photo']['tmp_name']) && $_FILES['photo']['error'] === 0) {
-                        $resultat = uploadImageSecurise($_FILES['photo'], 'uploads/plats/', 1200, 900, 2097152);
+                    $nouvellePhoto = null;
+                    if (photoChoisie('photo')) {
+                        $resultat = uploadImageSecurise($_FILES['photo'], 'uploads/plats/', 1200, 900);
                         if ($resultat['success']) {
-                            // Supprimer l'ancienne photo si existe
-                            if ($photo && file_exists('uploads/plats/' . $photo)) {
-                                unlink('uploads/plats/' . $photo);
-                            }
-                            $photo = $resultat['filename'];
+                            $nouvellePhoto = $resultat['filename'];
                         } else {
-                            $erreur = "Erreur upload photo : " . $resultat['error'];
+                            $erreur = "Rien n'a été modifié, à cause de la photo : " . $resultat['error'];
                         }
                     }
-                    
+
                     if (empty($erreur) && !empty($nom) && $prix > 0) {
                         $stmt = $pdo->prepare("UPDATE plats SET nom = ?, description = ?, prix = ?, categorie = ?, photo = ?, disponible = ? WHERE id = ?");
-                        $stmt->execute([$nom, $description, $prix, $categorie, $photo, $disponible, $plat_id]);
+                        $stmt->execute([$nom, $description, $prix, $categorie, $nouvellePhoto ?? $photo, $disponible, $plat_id]);
+                        // L'ancienne photo n'est supprimée qu'une fois la nouvelle bien enregistrée
+                        if ($nouvellePhoto !== null) {
+                            supprimerPhotoEtWebp('uploads/plats/', $photo);
+                        }
                         $message = "Plat modifié avec succès !";
-                    } elseif (empty($erreur)) {
-                        $erreur = "Le nom et le prix sont obligatoires.";
+                    } else {
+                        if (empty($erreur)) {
+                            $erreur = "Le nom et le prix sont obligatoires.";
+                        }
+                        supprimerPhotoEtWebp('uploads/plats/', $nouvellePhoto); // photo reçue mais non utilisée
                     }
                 }
             }
@@ -390,4 +395,6 @@ function toggleEditForm(platId) {
 }
 </script>
 
+<!-- Allège les photos de téléphone avant l'envoi -->
+<script src="<?php echo BASE_URL; ?>assets/js/photos.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/js/photos.js'); ?>" defer></script>
 <?php require_once 'includes/footer.php'; ?>
