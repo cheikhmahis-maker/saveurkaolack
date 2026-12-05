@@ -277,6 +277,14 @@ require_once 'includes/header.php';
             if ($statut === 'annulee') {
                 $steps = [['label' => 'Commande annulée', 'done' => false, 'cancelled' => true]];
             }
+            // Étape où en est la commande : « En cours » (et non « Terminé », trompeur
+            // quand le plat est encore en préparation) ; les étapes passées sont « Terminé ».
+            $etapeActuelle = 0;
+            foreach ($steps as $i => $s) {
+                if ($s['done']) {
+                    $etapeActuelle = $i;
+                }
+            }
             ?>
 
             <div class="space-y-3">
@@ -302,8 +310,12 @@ require_once 'includes/header.php';
                         <div class="text-xs text-[hsl(25_15%_42%)]">
                             <?php 
                             if (isset($s['cancelled'])) echo ($commande['raison_annulation'] ?? '') === RAISON_ANNULATION_CLIENT ? 'Annulée à votre demande' : 'Contactez le restaurant';
-                            elseif ($s['done']) echo 'Terminé';
-                            else echo 'En attente';
+                            elseif ($s['done'] && $i < $etapeActuelle) echo 'Terminé';
+                            elseif ($s['done'] && $statut === 'livree') echo 'Bon appétit !';
+                            elseif ($s['done'] && $statut === 'en_attente') echo 'En attente de validation par le restaurant';
+                            elseif ($s['done'] && $statut === 'confirmee') echo 'Payée — en attente du restaurant';
+                            elseif ($s['done']) echo 'En cours';
+                            else echo 'À venir';
                             ?>
                         </div>
                     </div>

@@ -38,13 +38,20 @@ try {
     $stmt = $pdo->query("
         SELECT c.id, c.total, c.statut, c.created_at,
                r.nom as resto_nom,
-               'Client' as client_nom
+               c.client_info
         FROM commandes c
         JOIN restaurants r ON c.restaurant_id = r.id
         ORDER BY c.created_at DESC
         LIMIT 50
     ");
     $commandes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Vrai nom du client (case « Nom complet » de la commande), « Client » seulement s'il est vide
+    foreach ($commandes as &$cmd) {
+        $infos = json_decode($cmd['client_info'] ?? '', true);
+        $infos = is_array($infos) ? $infos : [];
+        $cmd['client_nom'] = trim(($infos['prenom'] ?? '') . ' ' . ($infos['nom'] ?? '')) ?: 'Client';
+    }
+    unset($cmd);
 
 } catch (PDOException $e) {
     error_log('Erreur commandes admin: ' . $e->getMessage());

@@ -111,11 +111,15 @@ try {
     // Traiter les infos client pour chaque commande
     foreach ($commandes as &$cmd) {
         $client_info = json_decode($cmd['client_info'] ?? '{}', true);
-        $cmd['client_nom'] = $client_info['nom'] ?? 'Client';
+        // Le formulaire de commande n'a qu'une case « Nom complet » (enregistrée dans prenom) :
+        // on n'ajoute « Client » que si le client n'a rien écrit du tout.
+        $cmd['client_nom'] = $client_info['nom'] ?? '';
         $cmd['client_prenom'] = $client_info['prenom'] ?? '';
+        $cmd['client_nom_complet'] = trim($cmd['client_prenom'] . ' ' . $cmd['client_nom']) ?: 'Client';
         $cmd['telephone'] = $client_info['telephone'] ?? '';
         $cmd['email'] = $client_info['email'] ?? '';
         $cmd['adresse'] = $client_info['adresse'] ?? '';
+        $cmd['quartier'] = $client_info['quartier'] ?? '';
         $cmd['lien_carte'] = lienCarteLivraison(is_array($client_info) ? $client_info : []);
         $cmd['notes'] = $client_info['notes'] ?? '';
         
@@ -248,7 +252,7 @@ require_once 'includes/header.php';
                     
                     <!-- Nom -->
                     <div class="font-medium text-[hsl(20_30%_14%)]">
-                        <?php echo htmlspecialchars(($cmd['client_prenom'] . ' ' . $cmd['client_nom'])); ?>
+                        <?php echo htmlspecialchars($cmd['client_nom_complet']); ?>
                     </div>
                     
                     <!-- Téléphone avec boutons -->
@@ -275,7 +279,6 @@ require_once 'includes/header.php';
 
                             // Décode les infos client
                             $client_info = json_decode($cmd['client_info'], true);
-                            $client_nom = $client_info['nom'] ?? '';
                             $client_adresse = $client_info['adresse'] ?? '';
                             $client_notes = $client_info['notes'] ?? '';
 
@@ -291,7 +294,7 @@ require_once 'includes/header.php';
                             $statut_affiche = $statut_labels[$cmd['statut']] ?? $cmd['statut'];
 
                             // Construire le message professionnel
-                            $message = "Bonjour " . $cmd['client_prenom'] . " " . $client_nom . ",\n\n";
+                            $message = "Bonjour " . $cmd['client_nom_complet'] . ",\n\n";
                             $message .= "Nous vous contactons depuis *" . $restaurant_nom . "* concernant votre commande.\n\n";
                             $message .= "━━━━━━━━━━━━━━━━━━\n";
                             $message .= "📋 *DÉTAILS DE LA COMMANDE*\n";
@@ -312,8 +315,11 @@ require_once 'includes/header.php';
                             $message .= "━━━━━━━━━━━━━━━━━━\n\n";
 
                             // Adresse
-                            if (!empty($client_adresse)) {
+                            if (!empty($client_adresse) || !empty($cmd['quartier'])) {
                                 $message .= "📍 *ADRESSE DE LIVRAISON :*\n";
+                                if (!empty($cmd['quartier'])) {
+                                    $message .= "Quartier " . $cmd['quartier'] . "\n";
+                                }
                                 $message .= $client_adresse . "\n\n";
                             }
 
@@ -352,9 +358,14 @@ require_once 'includes/header.php';
                     <?php endif; ?>
                     
                     <!-- Adresse -->
-                    <?php if (!empty($cmd['adresse'])): ?>
+                    <?php if (!empty($cmd['adresse']) || !empty($cmd['quartier'])): ?>
                     <div class="text-sm text-[hsl(20_30%_14%)] bg-[hsl(36_78%_92%)]/50 p-2 rounded-lg">
-                        <span class="text-[hsl(14_72%_46%)]">📍</span> <?php echo htmlspecialchars($cmd['adresse']); ?>
+                        <?php if (!empty($cmd['quartier'])): ?>
+                        <div class="font-semibold">🏘️ Quartier : <?php echo htmlspecialchars($cmd['quartier']); ?></div>
+                        <?php endif; ?>
+                        <?php if (!empty($cmd['adresse'])): ?>
+                        <div><span class="text-[hsl(14_72%_46%)]">📍</span> <?php echo htmlspecialchars($cmd['adresse']); ?></div>
+                        <?php endif; ?>
                     </div>
                     <?php endif; ?>
 
