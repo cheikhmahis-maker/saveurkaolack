@@ -156,21 +156,11 @@ require_once 'includes/header.php';
         <div class="relative">
             <div class="absolute -left-6 -top-6 h-32 w-32 rounded-full bg-[hsl(38_92%_52%)]/30 blur-3xl"></div>
             <div class="absolute -bottom-8 -right-4 h-40 w-40 rounded-full bg-[hsl(14_72%_46%)]/20 blur-3xl"></div>
-            <style>
-                /* Photo de l'accueil animée : zoom lent façon film + grains de sel qui tombent (assets/js/accueil.js) */
-                .hero-anime { position: absolute; inset: 0; transform-origin: 45% 62%; animation: heroZoom 16s ease-in-out infinite alternate; will-change: transform; }
-                .hero-sel { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-                @keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.09) translate(-1%, -1.5%); } }
-                @media (prefers-reduced-motion: reduce) { .hero-anime { animation: none; } .hero-sel { display: none; } }
-            </style>
             <div class="relative overflow-hidden rounded-[2rem] shadow-warm aspect-[4/3]">
-                <div class="hero-anime">
-                    <img src="<?php echo UPLOADS_URL; ?>hero.jpg"
-                         alt="Burger gourmet"
-                         width="800" height="600"
-                         class="h-full w-full object-cover">
-                    <canvas class="hero-sel" id="hero-sel" aria-hidden="true"></canvas>
-                </div>
+                <img src="<?php echo UPLOADS_URL; ?>hero.jpg"
+                     alt="Burger gourmet"
+                     width="800" height="600"
+                     class="h-full w-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-[hsl(20_30%_14%)]/40 via-transparent to-transparent"></div>
                 <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 text-[hsl(38_60%_97%)]">
                     <div>
@@ -462,5 +452,4 @@ require_once 'includes/header.php';
     </div>
 </section>
 
-<script src="<?php echo ASSETS_URL; ?>js/accueil.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/js/accueil.js'); ?>" defer></script>
 <?php require_once 'includes/footer.php'; ?>
