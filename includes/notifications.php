@@ -673,7 +673,8 @@ function notifierRestaurantAnnulationClient(PDO $pdo, string $numeroTracking): v
 
     // Sonnerie (une seule fois, pas en continu) + notification sur le téléphone du restaurant (s'il les a activées)
     envoyerSonnerie($restaurant, 'Commande annulée', "#{$numero} — annulée par le client, ne la préparez pas", 4, 'x');
-    envoyerNotificationPush($restaurant, '❌ Commande annulée', "#{$numero} — annulée par le client, ne la préparez pas");
+    // Même étiquette que la commande : remplace sa notification « en attente » sur le téléphone
+    envoyerNotificationPush($restaurant, '❌ Commande annulée', "#{$numero} — annulée par le client, ne la préparez pas", 'commande-' . $numero);
 
     // Telegram (si le restaurant l'a configuré)
     if (!empty($restaurant['telegram_chat_id'])) {
@@ -706,7 +707,15 @@ function _obtenirJetonAccesFirebase(): ?string {
         return null;
     }
 
+    // Le jeton vaut 1 heure : on le garde pour les envois suivants du même script
+    // (les rappels toutes les 3 secondes de cron/relance_push.php en envoient beaucoup)
+    static $jetonEnCache = null;
+    static $expireA = 0;
     $maintenant = time();
+    if ($jetonEnCache !== null && $maintenant < $expireA) {
+        return $jetonEnCache;
+    }
+
     $header  = ['alg' => 'RS256', 'typ' => 'JWT'];
     $charges = [
         'iss'   => FIREBASE_CLIENT_EMAIL,
@@ -746,14 +755,24 @@ function _obtenirJetonAccesFirebase(): ?string {
     }
 
     $data = json_decode($reponse, true);
-    return $data['access_token'] ?? null;
+    if (empty($data['access_token'])) {
+        return null;
+    }
+    $jetonEnCache = $data['access_token'];
+    $expireA      = $maintenant + max(60, (int) ($data['expires_in'] ?? 3600) - 300); // marge de 5 min
+    return $jetonEnCache;
 }
 
 /**
  * Envoie une notification push au restaurant (nécessite qu'il ait activé
  * les notifications depuis son tableau de bord — voir ajax/save_fcm_token.php)
+ *
+ * $etiquette : une notification avec la même étiquette REMPLACE la précédente sur le téléphone
+ * et re-sonne (au lieu d'en empiler une nouvelle) — une étiquette par commande.
+ * $dureeVieSecondes : si le téléphone est injoignable plus longtemps, la notification est
+ * abandonnée (évite qu'une rafale de vieux rappels arrive d'un coup au retour du réseau).
  */
-function envoyerNotificationPush(array $restaurant, string $titre, string $corps): bool {
+function envoyerNotificationPush(array $restaurant, string $titre, string $corps, string $etiquette = '', ?int $dureeVieSecondes = null): bool {
     $token = $restaurant['fcm_token'] ?? '';
     if (empty($token) || !defined('FIREBASE_PROJECT_ID')) {
         return false;
@@ -764,13 +783,7 @@ function envoyerNotificationPush(array $restaurant, string $titre, string $corps
         return false;
     }
 
-    $message = [
-        'message' => [
-            'token'        => $token,
-            'notification' => ['title' => $titre, 'body' => $corps],
-            'webpush'      => ['fcm_options' => ['link' => BASE_URL . 'commandes']],
-        ],
-    ];
+    $message = construireMessagePush($token, $titre, $corps, $etiquette, $dureeVieSecondes);
 
     $ch = curl_init('https://fcm.googleapis.com/v1/projects/' . FIREBASE_PROJECT_ID . '/messages:send');
     curl_setopt_array($ch, [
@@ -791,6 +804,89 @@ function envoyerNotificationPush(array $restaurant, string $titre, string $corps
         return false;
     }
     return true;
+}
+
+/** Message Firebase (API HTTP v1) d'une notification push — voir envoyerNotificationPush(). */
+function construireMessagePush(string $token, string $titre, string $corps, string $etiquette = '', ?int $dureeVieSecondes = null): array {
+    $webpush = [
+        'headers'     => ['Urgency' => 'high'],
+        'fcm_options' => ['link' => BASE_URL . 'commandes'],
+    ];
+    if ($etiquette !== '') {
+        $webpush['notification'] = ['tag' => $etiquette, 'renotify' => true, 'requireInteraction' => true];
+    }
+    if ($dureeVieSecondes !== null) {
+        $webpush['headers']['TTL'] = (string) max(0, $dureeVieSecondes);
+    }
+    return [
+        'message' => [
+            'token'        => $token,
+            'notification' => ['title' => $titre, 'body' => $corps],
+            'webpush'      => $webpush,
+        ],
+    ];
+}
+
+/*
+ * RAPPELS : tant qu'une commande attend que le restaurant l'accepte, sa notification re-sonne
+ * toutes les RELANCE_INTERVALLE_SECONDES sur le téléphone du restaurant (s'il a activé les
+ * notifications depuis son tableau de bord). Lancé chaque minute par cron/relance_push.php.
+ * « Attend que le restaurant l'accepte » : même règle que l'alerte admin (cron/alerte_commandes.php) —
+ * espèces : en_attente ; Wave : confirmee (payée). Arrêt dès qu'elle passe en préparation ou est
+ * annulée, ou quand elle attend depuis plus de RELANCE_DUREE_MAX_MINUTES (l'admin a alors son email).
+ */
+const RELANCE_INTERVALLE_SECONDES = 3;
+const RELANCE_DUREE_MAX_MINUTES   = 10;
+
+/**
+ * Envoie les rappels pendant $dureeSecondes, un tour toutes les $intervalle secondes.
+ * $envoyer : fonction d'envoi, de la forme d'envoyerNotificationPush (remplaçable pour les essais).
+ * @return int nombre de rappels envoyés
+ */
+function relancerCommandesEnAttente(PDO $pdo, callable $envoyer, float $dureeSecondes, int $intervalle = RELANCE_INTERVALLE_SECONDES): int {
+    $requete = $pdo->prepare("
+        SELECT c.numero_tracking, c.total, r.id, r.fcm_token
+        FROM commandes c
+        JOIN restaurants r ON r.id = c.restaurant_id
+        WHERE ((c.statut = 'en_attente' AND COALESCE(c.mode_paiement, 'especes') <> 'wave') OR c.statut = 'confirmee')
+          AND c.updated_at >= NOW() - INTERVAL " . RELANCE_DUREE_MAX_MINUTES . " MINUTE
+          AND r.fcm_token IS NOT NULL AND r.fcm_token <> ''
+        ORDER BY c.id
+    ");
+
+    $fin     = microtime(true) + $dureeSecondes;
+    $envois  = 0;
+    $enEchec = []; // restaurant dont l'envoi a échoué : on n'insiste plus pendant ce passage (pas de rafale d'erreurs)
+
+    while (true) {
+        $debutTour = microtime(true);
+        $requete->execute();
+        foreach ($requete->fetchAll(PDO::FETCH_ASSOC) as $c) {
+            if (isset($enEchec[$c['id']])) {
+                continue;
+            }
+            $total = number_format((float) $c['total'], 0, ',', ' ');
+            $ok = $envoyer(
+                ['id' => $c['id'], 'fcm_token' => $c['fcm_token']],
+                '🔔 Commande en attente',
+                "#{$c['numero_tracking']} — {$total} FCFA. Acceptez-la sur le site pour arrêter la sonnerie.",
+                'commande-' . $c['numero_tracking'],
+                15 // un rappel qui n'arrive pas en 15 s est inutile : le suivant part déjà
+            );
+            if ($ok) {
+                $envois++;
+            } else {
+                $enEchec[$c['id']] = true;
+            }
+        }
+
+        $prochainTour = $debutTour + $intervalle;
+        if ($prochainTour >= $fin) {
+            break;
+        }
+        usleep((int) max(0, ($prochainTour - microtime(true)) * 1000000));
+    }
+    return $envois;
 }
 
 /*

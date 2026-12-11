@@ -97,7 +97,8 @@ function _envoyerNotificationsRestaurant(array $restaurant, string $prenom, stri
     }
 
     // Push navigateur (en plus, non bloquant si le restaurant n'a pas activé les notifications)
-    envoyerNotificationPush($restaurant, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA");
+    // (re-sonne ensuite toutes les 3 s tant qu'elle n'est pas acceptée : cron/relance_push.php)
+    envoyerNotificationPush($restaurant, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA", 'commande-' . $numero_tracking);
 
     // Si aucun canal n'a fonctionné, le restaurant ne sera jamais averti :
     // on le trace dans les logs pour pouvoir intervenir (SMTP/Telegram mal configuré, etc.)

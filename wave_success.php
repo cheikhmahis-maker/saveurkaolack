@@ -137,7 +137,7 @@ try {
         $msg = buildMessageTelegram($restaurant_nom, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email, $lien_carte);
         $telegram_ok = envoyerNotificationTelegram('', $chat_id, $msg);
     }
-    envoyerNotificationPush($restaurant_row, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA");
+    envoyerNotificationPush($restaurant_row, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA", 'commande-' . $numero_tracking);
     if (!$email_resto_ok && $telegram_ok !== true && !$sonnerie_ok) {
         error_log("ALERTE: aucune notification envoyée au restaurant #{$restaurant_row['id']} pour la commande Wave {$numero_tracking}");
     }
