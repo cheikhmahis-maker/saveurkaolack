@@ -671,7 +671,8 @@ function notifierRestaurantAnnulationClient(PDO $pdo, string $numeroTracking): v
         }
     }
 
-    // Notification sur le téléphone du restaurant (s'il l'a activée)
+    // Sonnerie (une seule fois, pas en continu) + notification sur le téléphone du restaurant (s'il les a activées)
+    envoyerSonnerie($restaurant, 'Commande annulée', "#{$numero} — annulée par le client, ne la préparez pas", 4, 'x');
     envoyerNotificationPush($restaurant, '❌ Commande annulée', "#{$numero} — annulée par le client, ne la préparez pas");
 
     // Telegram (si le restaurant l'a configuré)
@@ -787,6 +788,78 @@ function envoyerNotificationPush(array $restaurant, string $titre, string $corps
 
     if ($httpCode !== 200) {
         error_log('Push Firebase: envoi échoué pour restaurant #' . ($restaurant['id'] ?? '?') . ' (HTTP ' . $httpCode . ') ' . $reponse);
+        return false;
+    }
+    return true;
+}
+
+/*
+ * SONNERIE DU TÉLÉPHONE (gratuite) — application Android « ntfy », reliée à un nom secret
+ * propre à chaque restaurant (colonne ntfy_topic). Une commande envoie une notification de
+ * priorité maximale : si le restaurant a activé « Conserver les notifications avec une priorité
+ * maximale » dans ntfy, son téléphone sonne sans arrêt jusqu'à ce qu'il balaie la notification,
+ * même site fermé et écran verrouillé (il faut internet sur le téléphone). Page de réglage : sonnerie.php
+ *
+ * Le serveur ntfy.sh est public : seul le nom secret protège les messages. On n'y envoie donc
+ * jamais de données du client (ni nom, ni téléphone, ni adresse) : numéro de commande et montant seulement.
+ */
+const NTFY_SERVEUR = 'https://ntfy.sh';
+
+function assurerSchemaSonnerie(PDO $pdo): void {
+    try {
+        if (!$pdo->query("SHOW COLUMNS FROM restaurants LIKE 'ntfy_topic'")->fetch()) {
+            $pdo->exec("ALTER TABLE restaurants ADD COLUMN ntfy_topic VARCHAR(64) DEFAULT NULL");
+        }
+    } catch (PDOException) {
+        // Non bloquant — colonne peut-être déjà présente
+    }
+}
+
+/** Nouveau nom secret (impossible à deviner) pour relier le téléphone d'un restaurant. */
+function nouveauSujetSonnerie(): string {
+    return 'saveurkaolack_' . bin2hex(random_bytes(12));
+}
+
+/** Lien qui ouvre l'application ntfy et l'abonne directement au nom secret du restaurant. */
+function lienAbonnementSonnerie(string $sujet): string {
+    return 'ntfy://' . parse_url(NTFY_SERVEUR, PHP_URL_HOST) . '/' . rawurlencode($sujet)
+         . '?display=' . rawurlencode('Commandes Saveur Kaolack');
+}
+
+/**
+ * Fait sonner le téléphone du restaurant (s'il a activé la sonnerie). Ne bloque jamais la commande :
+ * 5 secondes maximum, une erreur est seulement notée dans les logs.
+ * $priorite : 5 = sonne sans arrêt (nouvelle commande), 4 = sonne une fois (annulation).
+ */
+function envoyerSonnerie(array $restaurant, string $titre, string $message, int $priorite = 5, string $icone = 'bell'): bool {
+    $sujet = (string) ($restaurant['ntfy_topic'] ?? '');
+    if ($sujet === '' || !function_exists('curl_init')) {
+        return false;
+    }
+
+    $ch = curl_init(NTFY_SERVEUR . '/');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode([
+            'topic'    => $sujet,
+            'title'    => $titre,
+            'message'  => $message,
+            'priority' => $priorite,
+            'tags'     => [$icone],
+            'click'    => BASE_URL . 'commandes',
+        ], JSON_UNESCAPED_UNICODE),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT        => 5,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+    ]);
+    $reponse  = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $erreur   = curl_error($ch);
+
+    if ($httpCode !== 200) {
+        // Jamais le nom secret dans les logs
+        error_log('Sonnerie ntfy : envoi échoué pour restaurant #' . ($restaurant['id'] ?? '?') . ' (HTTP ' . $httpCode . ') ' . ($erreur ?: substr((string) $reponse, 0, 200)));
         return false;
     }
     return true;

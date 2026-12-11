@@ -1,3 +1,7 @@
+
+
+
+
 <?php
 /**
  * TRAITER_COMMANDE.PHP - Crée la commande avec numéro de tracking
@@ -75,6 +79,12 @@ function _envoyerNotificationsRestaurant(array $restaurant, string $prenom, stri
     if (empty($restaurant)) {
         return;
     }
+    $total_fmt = number_format($total, 0, ',', ' ');
+
+    // Sonnerie du téléphone en premier : c'est l'alerte la plus rapide (ntfy, si le restaurant l'a activée)
+    $paiement_txt = $mode_paiement === 'wave' ? 'payée par Wave' : 'paiement à la livraison';
+    $sonnerie_ok  = envoyerSonnerie($restaurant, 'Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA, {$paiement_txt}");
+
     // Email au restaurant
     $email_ok = envoyerEmailRestaurant($restaurant, $prenom, $telephone, $adresse, $quartier, $notes, $total, $mode_paiement, $numero_tracking, $items, $lien_carte);
 
@@ -87,12 +97,11 @@ function _envoyerNotificationsRestaurant(array $restaurant, string $prenom, stri
     }
 
     // Push navigateur (en plus, non bloquant si le restaurant n'a pas activé les notifications)
-    $total_fmt = number_format($total, 0, ',', ' ');
     envoyerNotificationPush($restaurant, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA");
 
-    // Si aucun des deux canaux n'a fonctionné, le restaurant ne sera jamais averti :
+    // Si aucun canal n'a fonctionné, le restaurant ne sera jamais averti :
     // on le trace dans les logs pour pouvoir intervenir (SMTP/Telegram mal configuré, etc.)
-    if (!$email_ok && $telegram_ok !== true) {
+    if (!$email_ok && $telegram_ok !== true && !$sonnerie_ok) {
         error_log("ALERTE: aucune notification envoyée au restaurant #{$restaurant['id']} pour la commande {$numero_tracking}");
     }
 }

@@ -110,16 +110,18 @@ try {
     }
     
     // RESTAURANTS ACTIFS SANS AUCUN MOYEN DE RECEVOIR LES COMMANDES
-    // (ni email valide, ni Telegram, ni notification push activée)
+    // (ni email valide, ni Telegram, ni notification push, ni sonnerie activée)
     try {
         assurerSchemaTelegram($pdo);
         assurerSchemaPush($pdo);
-        $stmt = $pdo->query("SELECT id, nom, telephone, email, telegram_chat_id, fcm_token FROM restaurants WHERE statut = 'actif'");
+        assurerSchemaSonnerie($pdo);
+        $stmt = $pdo->query("SELECT id, nom, telephone, email, telegram_chat_id, fcm_token, ntfy_topic FROM restaurants WHERE statut = 'actif'");
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
             $emailOk    = !empty($r['email']) && filter_var($r['email'], FILTER_VALIDATE_EMAIL);
             $telegramOk = !empty($r['telegram_chat_id']);
             $pushOk     = !empty($r['fcm_token']);
-            if (!$emailOk && !$telegramOk && !$pushOk) {
+            $sonnerieOk = !empty($r['ntfy_topic']);
+            if (!$emailOk && !$telegramOk && !$pushOk && !$sonnerieOk) {
                 $restos_sans_alerte[] = $r;
             }
         }

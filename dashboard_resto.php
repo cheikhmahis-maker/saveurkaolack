@@ -34,6 +34,7 @@ try {
 
     assurerSchemaTelegram($pdo);
     assurerSchemaPush($pdo);
+    assurerSchemaSonnerie($pdo);
 
     // Récupérer le restaurant associé à l'utilisateur
     $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE utilisateur_id = ? LIMIT 1");
@@ -173,6 +174,13 @@ require_once 'includes/header.php';
                     <span class="ml-auto text-xs bg-orange-100 text-orange-600 font-medium px-2 py-0.5 rounded-full">!</span>
                     <?php endif; ?>
                 </a>
+                <a href="sonnerie" class="flex items-center gap-3 px-4 py-3 rounded-xl text-[hsl(25_15%_42%)] hover:bg-white/50 transition-colors">
+                    <span class="text-lg leading-none">🔔</span>
+                    Sonnerie
+                    <?php if (!empty($restaurant) && empty($restaurant['ntfy_topic'])): ?>
+                    <span class="ml-auto text-xs bg-orange-100 text-orange-600 font-medium px-2 py-0.5 rounded-full">!</span>
+                    <?php endif; ?>
+                </a>
                 <a href="deconnexion" class="flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-colors">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
@@ -198,12 +206,30 @@ require_once 'includes/header.php';
             </div>
             <?php endif; ?>
 
+            <?php if ($restaurant && empty($restaurant['ntfy_topic'])): ?>
+            <!-- Sonnerie pas encore activée : visible sur téléphone aussi (le menu de gauche y est caché) -->
+            <a href="sonnerie" class="mb-6 flex items-center gap-4 rounded-2xl bg-gradient-warm p-5 text-white shadow-warm">
+                <span class="text-3xl leading-none shrink-0">🔔</span>
+                <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-lg">Ne ratez plus aucune commande</span>
+                    <span class="block text-sm text-white/85 mt-1">Votre téléphone sonne sans arrêt à chaque commande, même écran verrouillé. Gratuit.</span>
+                </span>
+                <span class="shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-[hsl(14_72%_46%)]">Activer</span>
+            </a>
+            <?php elseif ($restaurant): ?>
+            <a href="sonnerie" class="mb-4 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800 hover:bg-green-100 transition-colors">
+                <span>🔔</span>
+                <span class="flex-1">Sonnerie du téléphone activée</span>
+                <span class="font-medium underline">Tester</span>
+            </a>
+            <?php endif; ?>
+
             <?php if ($restaurant): require_once 'includes/push_widget.php'; endif; ?>
 
             <?php
             $emailNotifOk = !empty($restaurant['email']) && filter_var($restaurant['email'], FILTER_VALIDATE_EMAIL);
             $telegramOk   = !empty($restaurant['telegram_chat_id']);
-            if ($restaurant && !$emailNotifOk && !$telegramOk):
+            if ($restaurant && !$emailNotifOk && !$telegramOk && empty($restaurant['ntfy_topic'])):
             ?>
             <div class="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
                 <span class="text-xl shrink-0">⚠️</span>

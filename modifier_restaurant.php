@@ -29,6 +29,7 @@ try {
     assurerSchemaWave($pdo);
     assurerSchemaTelegram($pdo);
     assurerSchemaPush($pdo);
+    assurerSchemaSonnerie($pdo);
     assurerSchemaGeo($pdo);
 
     $stmt = $pdo->prepare("SELECT * FROM restaurants WHERE utilisateur_id = ? LIMIT 1");
@@ -228,6 +229,17 @@ require_once 'includes/header.php';
                 lng : <span id="disp-lng"><?php echo $restaurant['longitude'] ?? ''; ?></span>
             </div>
         </div>
+
+        <!-- Sonnerie du téléphone (réglée sur sa propre page) -->
+        <a href="sonnerie" class="flex items-center gap-2 rounded-xl border border-[hsl(30_25%_86%)] bg-[hsl(36_78%_92%)]/20 p-4 hover:bg-[hsl(36_30%_92%)] transition-colors">
+            <span class="text-xl">🔔</span>
+            <span class="font-medium text-[hsl(20_30%_14%)]">Sonnerie du téléphone à chaque commande</span>
+            <?php if (!empty($restaurant['ntfy_topic'])): ?>
+            <span class="ml-auto text-xs bg-green-100 text-green-700 font-medium px-2 py-0.5 rounded-full">✓ Activée</span>
+            <?php else: ?>
+            <span class="ml-auto text-xs bg-orange-100 text-orange-700 font-medium px-2 py-0.5 rounded-full">Régler →</span>
+            <?php endif; ?>
+        </a>
 
         <!-- Notifications Telegram -->
         <div id="telegram" class="rounded-xl border border-[hsl(30_25%_86%)] bg-blue-50/30 p-4">

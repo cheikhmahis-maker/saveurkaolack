@@ -127,7 +127,9 @@ try {
         $commande['total'], $restaurant_nom, $items_email
     );
 
-    // Notifier le restaurant (email + Telegram) — paiement Wave confirmé
+    // Notifier le restaurant — paiement Wave confirmé. Sonnerie du téléphone en premier (la plus rapide)
+    $total_fmt = number_format((float) $commande['total'], 0, ',', ' ');
+    $sonnerie_ok = envoyerSonnerie($restaurant_row, 'Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA, payée par Wave");
     $email_resto_ok = envoyerEmailRestaurant($restaurant_row, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email, $lien_carte);
     $chat_id = $restaurant_row['telegram_chat_id'] ?? '';
     $telegram_ok = null;
@@ -135,9 +137,8 @@ try {
         $msg = buildMessageTelegram($restaurant_nom, $prenom, $telephone, $adresse, $quartier, $notes, (float) $commande['total'], 'wave', $numero_tracking, $items_email, $lien_carte);
         $telegram_ok = envoyerNotificationTelegram('', $chat_id, $msg);
     }
-    $total_fmt = number_format((float) $commande['total'], 0, ',', ' ');
     envoyerNotificationPush($restaurant_row, '🔔 Nouvelle commande', "#{$numero_tracking} — {$total_fmt} FCFA");
-    if (!$email_resto_ok && $telegram_ok !== true) {
+    if (!$email_resto_ok && $telegram_ok !== true && !$sonnerie_ok) {
         error_log("ALERTE: aucune notification envoyée au restaurant #{$restaurant_row['id']} pour la commande Wave {$numero_tracking}");
     }
 
