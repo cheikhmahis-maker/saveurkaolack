@@ -14,7 +14,8 @@ require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 
 $pageTitle = 'Accueil';
-$pageDescription = 'Commandez vos plats sénégalais préférés à Kaolack : thiéboudienne, yassa, mafé et plus, livrés depuis les restaurants et cuisines locales de la ville.';
+$pageTitreGoogle = 'Saveur Kaolack – Livraison de repas à Kaolack';
+$pageDescription = 'Commandez en ligne auprès des restaurants de Kaolack et faites-vous livrer chez vous : tacos, fataya, sandwichs, poulet braisé et plus.';
 
 // Récupérer données depuis la BDD
 try {

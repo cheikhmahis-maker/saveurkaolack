@@ -114,6 +114,9 @@ try {
 }
 
 $pageTitle = $restaurant['nom'];
+$pageTitreGoogle = $restaurant['nom']
+    . (mb_stripos($restaurant['nom'], 'kaolack') === false ? ' à Kaolack' : '')
+    . ' – Menu et livraison | Saveur Kaolack';
 
 // Déterminer si ouvert (utilise la fonction robuste)
 $isOpen = estRestaurantOuvert($restaurant['heure_ouverture'], $restaurant['heure_fermeture']);

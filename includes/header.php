@@ -42,7 +42,8 @@ $links = [
 ];
 
 // Métadonnées SEO / partage (chaque page peut définir $pageDescription et $pageImage avant d'inclure header.php)
-$metaTitre       = (isset($pageTitle) ? $pageTitle . ' - ' : '') . 'Saveur Kaolack';
+// $pageTitreGoogle : titre complet des pages publiques, écrit comme les gens cherchent (« … à Kaolack »)
+$metaTitre       = $pageTitreGoogle ?? ((isset($pageTitle) ? $pageTitle . ' - ' : '') . 'Saveur Kaolack');
 $metaDescription = $pageDescription ?? SITE_SLOGAN;
 $metaImage       = $pageImage ?? (UPLOADS_URL . 'hero.jpg');
 // Adresse officielle de la page (pour Google) : toujours https://saveurkaolack.com/…,

@@ -8,6 +8,8 @@ require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 require_once 'includes/notifications.php';
 $pageTitle = 'Devenir partenaire';
+$pageTitreGoogle = 'Inscrire son restaurant à Kaolack | Saveur Kaolack';
+$pageDescription = 'Vous avez un restaurant à Kaolack ? Inscrivez-le sur Saveur Kaolack : votre menu en ligne et des commandes reçues directement sur votre téléphone.';
 
 // Données des avantages partenaire
 $benefits = [

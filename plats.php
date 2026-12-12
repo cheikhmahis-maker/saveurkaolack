@@ -4,6 +4,7 @@ require_once 'includes/db.php';
 require_once 'includes/fonctions.php';
 
 $pageTitle = 'Plats';
+$pageTitreGoogle = 'Plats à commander à Kaolack | Saveur Kaolack';
 $pageDescription = 'Parcourez tous les plats disponibles à Kaolack, filtrez par catégorie et commandez en ligne auprès du restaurant de votre choix.';
 
 // Initialiser les variables par défaut
