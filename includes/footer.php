@@ -20,6 +20,7 @@
                     <li><a href="<?php echo BASE_URL; ?>restaurants" class="hover:text-[hsl(20_30%_14%)] transition-colors">Restaurants</a></li>
                     <li><a href="<?php echo BASE_URL; ?>plats" class="hover:text-[hsl(20_30%_14%)] transition-colors">Plats populaires</a></li>
                     <li><a href="<?php echo BASE_URL; ?>suivi" class="hover:text-[hsl(20_30%_14%)] transition-colors">Suivre une commande</a></li>
+                    <li class="hidden" data-installer-app><button type="button" class="font-semibold text-[hsl(14_72%_46%)] hover:text-[hsl(20_30%_14%)] transition-colors">📲 Installer l'application</button></li>
                 </ul>
             </div>
             <div>
@@ -72,5 +73,7 @@
     <?php if (empty($isDashboardPage) && CHATBOT_ACTIF): ?>
     <script src="<?php echo BASE_URL; ?>assets/js/chatbot.min.js?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/js/chatbot.min.js'); ?>"></script>
     <?php endif; ?>
+
+    <?php include __DIR__ . '/installer_app.php'; // bouton « Installer l'application » ?>
 </body>
 </html>

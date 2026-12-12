@@ -70,3 +70,14 @@ ErrorDocument 404 /404.php
     ExpiresByType text/css "access plus 1 month"
     ExpiresByType application/javascript "access plus 1 month"
 </IfModule>
+
+# Application (PWA) : ces fichiers doivent toujours être relus, sinon les téléphones
+# garderaient une ancienne version pendant un mois
+<FilesMatch "^(firebase-messaging-sw\.js|manifest\.json|hors-ligne\.html)$">
+    <IfModule mod_expires.c>
+        ExpiresActive Off
+    </IfModule>
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache"
+    </IfModule>
+</FilesMatch>

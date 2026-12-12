@@ -64,6 +64,22 @@ $metaUrlActuelle = $metaOrigine . strtok((string) ($_SERVER['REQUEST_URI'] ?? '/
     <?php endif; ?>
     <link rel="icon" href="<?php echo BASE_URL; ?>favicon.svg" type="image/svg+xml">
 
+    <!-- Application mobile (PWA) : le site s'installe sur l'écran d'accueil du téléphone -->
+    <link rel="manifest" href="<?php echo BASE_URL; ?>manifest.json">
+    <meta name="theme-color" content="#F9F6F0">
+    <link rel="apple-touch-icon" href="<?php echo BASE_URL; ?>icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Saveur Kaolack">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <script>
+        // Service worker : page « Pas de connexion » sans internet + notifications restaurant
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('<?php echo BASE_URL; ?>firebase-messaging-sw.js').catch(function () {});
+            });
+        }
+    </script>
+
     <!-- Partage réseaux sociaux (WhatsApp, Facebook, etc.) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Saveur Kaolack">
@@ -226,6 +242,11 @@ $metaUrlActuelle = $metaOrigine . strtok((string) ($_SERVER['REQUEST_URI'] ?? '/
                             <?php echo $link['label']; ?>
                         </a>
                     <?php endforeach; ?>
+                    <!-- Affiché seulement si le téléphone peut installer l'application (voir installer_app.php) -->
+                    <button type="button" data-installer-app
+                            class="hidden py-2.5 text-left text-sm font-semibold text-[hsl(14_72%_46%)]">
+                        📲 Installer l'application
+                    </button>
                 <?php elseif ($_SESSION['role'] === 'restaurant'): ?>
                     <!-- Liens dashboard pour restaurant -->
                     <a href="<?php echo BASE_URL; ?>dashboard_resto" class="py-2.5 text-sm font-medium text-[hsl(20_30%_14%)]">Dashboard</a>

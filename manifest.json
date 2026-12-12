@@ -1,0 +1,25 @@
+{
+    "id": "./",
+    "name": "Saveur Kaolack",
+    "short_name": "Saveur Kaolack",
+    "description": "La cuisine kaolackoise authentique à domicile. Commandez vos plats préférés des restaurants de Kaolack.",
+    "lang": "fr",
+    "dir": "ltr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#F9F6F0",
+    "theme_color": "#F9F6F0",
+    "categories": ["food", "shopping"],
+    "icons": [
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "Restaurants", "url": "restaurants", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+        { "name": "Mon panier", "url": "panier", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+        { "name": "Suivre ma commande", "url": "suivi", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    ]
+}

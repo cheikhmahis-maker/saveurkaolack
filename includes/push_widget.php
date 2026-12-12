@@ -4,8 +4,15 @@
  * (dashboard_resto.php, commandes.php). Nécessite BASE_URL (config.php).
  */
 ?>
-<button id="activer-push" type="button" hidden
-        class="mb-4 w-full flex items-center justify-center gap-2 rounded-xl border border-[hsl(14_72%_46%)] px-4 py-3 text-sm font-semibold text-[hsl(14_72%_46%)] hover:bg-[hsl(14_72%_46%)]/5 transition-colors">
+<!-- iPhone : sans l'application installée, Safari ne reçoit pas les notifications (voir installer_app.php) -->
+<button type="button" data-installer-app-iphone
+        class="hidden mb-4 w-full rounded-xl border border-[hsl(14_72%_46%)] px-4 py-3 text-left text-sm text-[hsl(20_30%_14%)] hover:bg-[hsl(14_72%_46%)]/5 transition-colors">
+    📱 <strong>Sur iPhone :</strong> installez d'abord l'application Saveur Kaolack (touchez ici), puis ouvrez-la depuis son icône pour activer les notifications de commande.
+</button>
+
+<!-- Caché par la classe « hidden » (l'attribut hidden ne suffit pas : « flex » le remplace) -->
+<button id="activer-push" type="button"
+        class="hidden mb-4 w-full flex items-center justify-center gap-2 rounded-xl border border-[hsl(14_72%_46%)] px-4 py-3 text-sm font-semibold text-[hsl(14_72%_46%)] hover:bg-[hsl(14_72%_46%)]/5 transition-colors">
     🔔 Activer les notifications de commande sur cet appareil
 </button>
 
@@ -19,7 +26,7 @@
     if (Notification.permission === 'granted') return;
     if (Notification.permission === 'denied') return;
 
-    bouton.hidden = false;
+    bouton.classList.remove('hidden');
 
     bouton.addEventListener('click', function () {
         bouton.disabled = true;
