@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.saveurkaolack.app",
+      "sha256_cert_fingerprints": [
+        "AF:08:A0:9B:14:F0:76:CF:E9:BD:67:08:DD:DB:58:A2:FE:8B:0D:D4:04:35:78:AD:CF:8D:DD:76:78:44:05:7C"
+      ]
+    }
+  }
+]
