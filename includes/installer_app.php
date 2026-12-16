@@ -12,11 +12,12 @@
  *  - data-installer-app-iphone : seulement sur iPhone (tableau de bord restaurant, push_widget.php :
  *    sans l'application installée, l'iPhone ne reçoit pas les notifications de commande) ;
  *  - la bulle en bas d'écran : pages de découverte et après la commande, jamais pendant le
- *    panier ou le paiement ; « Ne plus proposer » la cache 30 jours.
+ *    panier ou le paiement, ni devant le bouton « Envoyer ma commande sur WhatsApp » ($masquerBulles) ;
+ *    « Ne plus proposer » la cache 30 jours.
  */
 $pagesBulleInstaller = ['index.php', 'restaurants.php', 'plats.php', 'restaurant.php', 'suivi.php', 'confirmation.php'];
 ?>
-<?php if (empty($isDashboardPage) && in_array(fichierPageActuelle(), $pagesBulleInstaller, true)): ?>
+<?php if (empty($isDashboardPage) && empty($masquerBulles) && in_array(fichierPageActuelle(), $pagesBulleInstaller, true)): ?>
 <div data-installer-bulle class="hidden fixed bottom-4 left-4 right-20 z-40 sm:right-auto sm:w-72">
     <div class="flex items-center rounded-2xl border border-[hsl(30_25%_86%)] bg-white shadow-lg">
         <button type="button" data-installer-ouvrir class="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left">

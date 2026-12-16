@@ -51,8 +51,9 @@
         </div>
     </footer>
     
-    <!-- Bouton WhatsApp flottant (masqué sur les tableaux de bord resto/admin) -->
-    <?php if (empty($isDashboardPage)):
+    <!-- Bouton WhatsApp flottant (masqué sur les tableaux de bord resto/admin, et quand la page
+         propose déjà d'écrire au restaurant sur WhatsApp) -->
+    <?php if (empty($isDashboardPage) && empty($masquerBulles)):
         // Placé au-dessus de la bulle du chat quand celle-ci est affichée, et au-dessus
         // de la barre « Commander » du panier et de la commande sur mobile
         $barreBasMobile = in_array(fichierPageActuelle(), ['panier.php', 'checkout.php'], true);

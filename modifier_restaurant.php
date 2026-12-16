@@ -136,6 +136,7 @@ require_once 'includes/header.php';
                 <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">Téléphone</label>
                 <input type="tel" name="telephone" pattern="[\d\s\-\+]{7,17}" title="Entrez un numéro valide (ex: +221 77 123 45 67)" placeholder="+221 77 000 00 00" value="<?php echo htmlspecialchars($restaurant['telephone'] ?? ''); ?>"
                        class="w-full rounded-xl border border-[hsl(30_25%_86%)] px-4 py-2 focus:border-[hsl(14_72%_46%)] focus:outline-none focus:ring-2 focus:ring-[hsl(14_72%_46%)]/20">
+                <p class="mt-1 text-xs text-[hsl(25_15%_42%)]">Mettez votre numéro WhatsApp : les clients vous y envoient leurs commandes.</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-[hsl(20_30%_14%)] mb-1">Email</label>

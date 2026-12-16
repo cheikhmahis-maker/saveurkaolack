@@ -538,6 +538,44 @@ function lienWhatsAppVers(string $telephone, string $message = ''): string {
 }
 
 /**
+ * Lien WhatsApp qui permet au client de prévenir lui-même le restaurant de sa commande
+ * (beaucoup de restaurants regardent plus souvent WhatsApp que leurs emails).
+ * Le message n'a ni nom, ni téléphone, ni adresse : la page de suivi s'ouvre avec le seul
+ * numéro de commande, et le restaurant retrouve tout dans son espace.
+ *
+ * @param array $commande id, numero_tracking, statut, mode_paiement, total, restaurant_nom, restaurant_telephone
+ * @return string|null null si la commande n'attend plus le restaurant (acceptée, annulée…),
+ *                     si elle attend encore le paiement Wave, ou si le restaurant n'a pas de numéro
+ */
+function lienWhatsAppPrevenirRestaurant(PDO $pdo, array $commande): ?string {
+    $parWave  = ($commande['mode_paiement'] ?? '') === 'wave';
+    $aValider = $commande['statut'] === 'confirmee' || ($commande['statut'] === 'en_attente' && !$parWave);
+    $telephone = (string) ($commande['restaurant_telephone'] ?? '');
+    if (!$aValider || !telephoneValide($telephone)) {
+        return null;
+    }
+
+    $stmt = $pdo->prepare("
+        SELECT cd.quantite, p.nom
+        FROM commande_details cd
+        JOIN plats p ON p.id = cd.plat_id
+        WHERE cd.commande_id = ?
+    ");
+    $stmt->execute([$commande['id']]);
+
+    $message = "Bonjour {$commande['restaurant_nom']}, je viens de passer une commande sur Saveur Kaolack.\n\n"
+        . "Commande : *{$commande['numero_tracking']}*\n";
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $plat) {
+        $message .= "- {$plat['quantite']} x {$plat['nom']}\n";
+    }
+    $message .= 'Total : *' . number_format((float) $commande['total'], 0, ',', ' ') . ' FCFA* ('
+        . ($parWave ? 'payée par Wave' : 'paiement à la livraison') . ")\n\n"
+        . 'Merci de la valider ici : ' . BASE_URL . 'commandes';
+
+    return lienWhatsAppVers($telephone, $message);
+}
+
+/**
  * Normalise un numéro pour un lien tel:, en ajoutant l'indicatif +221
  * s'il est absent (numéro enregistré sans indicatif).
  */

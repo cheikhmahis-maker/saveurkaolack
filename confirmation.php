@@ -34,13 +34,28 @@ $email_client = $_SESSION['email_client'] ?? '';
 
 // Le bouton « Annuler ma commande » n'est proposé que tant que le restaurant ne l'a pas validée
 $peut_annuler = false;
+$lienPrevenirResto = null; // bouton « Envoyer ma commande sur WhatsApp »
+$nomPrevenirResto  = '';
 try {
-    $stmt = getDB()->prepare("SELECT statut FROM commandes WHERE numero_tracking = ? LIMIT 1");
+    $stmt = getDB()->prepare("
+        SELECT c.id, c.numero_tracking, c.statut, c.mode_paiement, c.total,
+               r.nom AS restaurant_nom, r.telephone AS restaurant_telephone
+        FROM commandes c
+        LEFT JOIN restaurants r ON r.id = c.restaurant_id
+        WHERE c.numero_tracking = ?
+        LIMIT 1
+    ");
     $stmt->execute([$numero_tracking]);
-    $peut_annuler = $stmt->fetchColumn() === 'en_attente';
+    if ($commande = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $peut_annuler      = $commande['statut'] === 'en_attente';
+        $nomPrevenirResto  = $commande['restaurant_nom'] ?? '';
+        $lienPrevenirResto = lienWhatsAppPrevenirRestaurant(getDB(), $commande);
+    }
 } catch (PDOException $e) {
-    // Non bloquant : sans le statut, le client peut toujours annuler depuis la page de suivi
+    // Non bloquant : sans ces infos, le client peut toujours tout faire depuis la page de suivi
 }
+// Bulles du bas cachées : elles couvriraient ce bouton, et celle de WhatsApp écrit à Saveur Kaolack, pas au restaurant
+$masquerBulles = $lienPrevenirResto !== null;
 
 require_once 'includes/header.php';
 ?>
@@ -75,6 +90,11 @@ require_once 'includes/header.php';
             </div>
             <p id="copie-message" class="text-sm text-green-600 mt-2 hidden">✓ Code copié !</p>
         </div>
+
+        <!-- Prévenir le restaurant sur WhatsApp (message déjà écrit) -->
+        <?php if ($lienPrevenirResto): ?>
+        <div class="mb-6"><?php include 'includes/prevenir_restaurant.php'; ?></div>
+        <?php endif; ?>
 
         <!-- Message email -->
         <?php if ($email_envoye && !empty($email_client)): ?>

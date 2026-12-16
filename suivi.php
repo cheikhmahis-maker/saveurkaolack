@@ -161,6 +161,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['laisser_avis']) && !e
     }
 }
 
+// Bouton « Envoyer ma commande sur WhatsApp », tant que le restaurant n'a pas accepté
+$lienPrevenirResto = null;
+$nomPrevenirResto  = $commande['restaurant_nom'] ?? '';
+if ($commande) {
+    try {
+        $lienPrevenirResto = lienWhatsAppPrevenirRestaurant($pdo, $commande);
+    } catch (PDOException $e) {
+        // Non bloquant : le client garde le bouton « Contacter le restaurant »
+    }
+}
+// Bulles du bas cachées : elles couvriraient ce bouton, et celle de WhatsApp écrit à Saveur Kaolack, pas au restaurant
+$masquerBulles = $lienPrevenirResto !== null;
+
 require_once 'includes/header.php';
 ?>
 
@@ -265,7 +278,9 @@ require_once 'includes/header.php';
                 </span>
             </div>
 
-            <?php 
+            <?php include 'includes/prevenir_restaurant.php'; ?>
+
+            <?php
             // Définir les étapes selon le statut
             $statut = $commande['statut'];
             $steps = [

@@ -81,7 +81,7 @@ require_once 'includes/header.php';
             </li>
         </ul>
         <p>Certains de ces prestataires sont situés hors du Sénégal : vos données peuvent donc être traitées à l'étranger.</p>
-        <p>Si vous nous écrivez avec le bouton WhatsApp, la conversation se passe dans l'application WhatsApp et suit ses propres règles de confidentialité.</p>
+        <p>Si vous nous écrivez, ou si vous écrivez au restaurant, avec un bouton WhatsApp, votre numéro WhatsApp est visible par la personne qui reçoit le message. La conversation se passe dans l'application WhatsApp et suit ses propres règles de confidentialité.</p>
 
         <h2>5. Combien de temps nous les gardons</h2>
         <ul>
