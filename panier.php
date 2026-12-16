@@ -40,7 +40,7 @@ if (isset($_GET['add'])) {
                           FROM plats p
                           JOIN restaurants r ON p.restaurant_id = r.id
                           WHERE p.id = ? AND p.disponible = 1 AND r.statut = 'actif'
-                            AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))");
+                            AND " . sqlRestaurantEnRegle() . "");
     $stmt->execute([$platId]);
     $plat = $stmt->fetch(PDO::FETCH_ASSOC);
     

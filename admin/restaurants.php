@@ -236,6 +236,9 @@ $date_jour = date('d/m/Y');
                                     <span class="inline-flex px-2 py-1 text-xs font-medium <?php echo $badge_class; ?> rounded-full capitalize"><?php echo str_replace('_', ' ', $r['statut']); ?></span>
                                 </td>
                                 <td class="px-4 py-3">
+                                    <?php if (!ABONNEMENT_OBLIGATOIRE): ?>
+                                    <span class="text-xs font-medium text-green-700">Gratuit, sans limite</span>
+                                    <?php else: ?>
                                     <?php
                                     $abonneActif = !empty($r['abonnement_jusquau']) && strtotime($r['abonnement_jusquau'] . ' 23:59:59') >= time();
                                     if ($abonneActif) {
@@ -253,6 +256,7 @@ $date_jour = date('d/m/Y');
                                             + Abonnement
                                         </button>
                                     </div>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="px-4 py-3 text-[hsl(25_15%_42%)]"><?php echo date('d/m/Y', strtotime($r['created_at'])); ?></td>
                                 <td class="px-4 py-3">

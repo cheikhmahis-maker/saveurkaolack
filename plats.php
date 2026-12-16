@@ -23,13 +23,13 @@ try {
                         JOIN restaurants r ON p.restaurant_id = r.id
                         WHERE p.disponible = 1
                           AND r.statut = 'actif'
-                          AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
+                          AND " . sqlRestaurantEnRegle() . "
                         ORDER BY p.categorie");
     $categories = array_merge(['Tout'], $stmt->fetchAll(PDO::FETCH_COLUMN));
     
     // Récupérer les plats (uniquement des restaurants actifs, en essai ou abonnés)
     $filtreRestaurant = "r.statut = 'actif'
-        AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))";
+        AND " . sqlRestaurantEnRegle() . "";
 
     if ($activeCategory === 'Tout') {
         $stmt = $pdo->query("SELECT p.*, r.nom as restaurant_nom, r.id as restaurant_id

@@ -82,7 +82,7 @@ function construireContexteBDD(PDO $pdo): string {
             SELECT id, nom, quartier, delai_livraison_min, delai_livraison_max
             FROM restaurants
             WHERE statut = 'actif'
-              AND (essai_debut IS NULL OR DATE_ADD(essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (abonnement_jusquau IS NOT NULL AND abonnement_jusquau >= CURDATE()))
+              AND " . sqlRestaurantEnRegle('') . "
             ORDER BY nom LIMIT 10
         ");
         $stmt->execute();
@@ -102,7 +102,7 @@ function construireContexteBDD(PDO $pdo): string {
             FROM plats p
             JOIN restaurants r ON p.restaurant_id = r.id
             WHERE p.disponible = 1 AND r.statut = 'actif'
-              AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
+              AND " . sqlRestaurantEnRegle() . "
             ORDER BY p.est_populaire DESC, p.prix ASC
             LIMIT 20
         ");

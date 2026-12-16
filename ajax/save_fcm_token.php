@@ -1,7 +1,9 @@
 <?php
 /**
- * AJAX — Enregistre le jeton d'appareil (FCM) du restaurant connecté
- * pour lui permettre de recevoir des notifications push.
+ * AJAX — Appareil qui reçoit les notifications push du restaurant connecté (un seul par restaurant).
+ * - action « enregistrer » (par défaut) : cet appareil remplace l'ancien ;
+ * - action « verifier » : ne change rien, dit seulement si c'est cet appareil.
+ * Réponse : { ok, etat: 'ici' | 'ailleurs' | 'aucun' } — voir includes/push_widget.php.
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -32,10 +34,18 @@ try {
     $pdo = getDB();
     assurerSchemaPush($pdo);
 
-    $stmt = $pdo->prepare("UPDATE restaurants SET fcm_token = ? WHERE utilisateur_id = ?");
-    $stmt->execute([$token, $_SESSION['id']]);
+    if (($data['action'] ?? 'enregistrer') === 'verifier') {
+        $stmt = $pdo->prepare("SELECT fcm_token FROM restaurants WHERE utilisateur_id = ? LIMIT 1");
+        $stmt->execute([$_SESSION['id']]);
+        $enregistre = (string) $stmt->fetchColumn();
+        $etat = $enregistre === '' ? 'aucun' : (hash_equals($enregistre, $token) ? 'ici' : 'ailleurs');
+    } else {
+        $stmt = $pdo->prepare("UPDATE restaurants SET fcm_token = ? WHERE utilisateur_id = ?");
+        $stmt->execute([$token, $_SESSION['id']]);
+        $etat = 'ici';
+    }
 
-    echo json_encode(['ok' => true]);
+    echo json_encode(['ok' => true, 'etat' => $etat]);
 } catch (PDOException $e) {
     echo json_encode(['ok' => false, 'erreur' => 'db']);
 }

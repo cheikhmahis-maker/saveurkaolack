@@ -627,6 +627,7 @@ function lienCarteLivraison(array $client_info): string {
  * manuellement par l'admin) pour continuer à opérer.
  * Attention : se connecter au compte d'un restaurant pour le tester fait
  * démarrer son essai ce jour-là.
+ * Rien de tout cela ne s'applique tant que ABONNEMENT_OBLIGATOIRE est false (config.php).
  */
 
 const DUREE_ESSAI_JOURS = 45;
@@ -695,9 +696,10 @@ function assurerSchemaEssai(PDO $pdo): void {
 /**
  * Un restaurant est "en règle" s'il n'a pas encore commencé son essai,
  * s'il est encore dans ses 45 jours gratuits, ou s'il a un abonnement en cours.
+ * Toujours vrai tant que l'abonnement n'est pas obligatoire (config.php).
  */
 function restaurantEnRegle(array $restaurant): bool {
-    if (empty($restaurant['essai_debut'])) {
+    if (!ABONNEMENT_OBLIGATOIRE || empty($restaurant['essai_debut'])) {
         return true; // pas encore ajouté de plat : accès complet pour se lancer
     }
 
@@ -713,6 +715,16 @@ function restaurantEnRegle(array $restaurant): bool {
     return false;
 }
 
+/** Même règle que restaurantEnRegle(), pour le WHERE d'une requête ($prefixe : alias de la table restaurants). */
+function sqlRestaurantEnRegle(string $prefixe = 'r.'): string {
+    if (!ABONNEMENT_OBLIGATOIRE) {
+        return '1 = 1';
+    }
+    return "({$prefixe}essai_debut IS NULL"
+        . " OR DATE_ADD({$prefixe}essai_debut, INTERVAL " . DUREE_ESSAI_JOURS . ' DAY) >= CURDATE()'
+        . " OR {$prefixe}abonnement_jusquau >= CURDATE())";
+}
+
 /** Nombre de jours restants d'essai gratuit. Null si l'essai n'a pas commencé. 0 si terminé. */
 function joursRestantsEssai(array $restaurant): ?int {
     if (empty($restaurant['essai_debut'])) {
@@ -724,7 +736,7 @@ function joursRestantsEssai(array $restaurant): ?int {
 
 /** Bandeau HTML à afficher en haut du tableau de bord restaurant (vide si rien à signaler). */
 function bandeauEssaiRestaurant(array $restaurant): string {
-    if (empty($restaurant['essai_debut'])) {
+    if (!ABONNEMENT_OBLIGATOIRE || empty($restaurant['essai_debut'])) {
         return '';
     }
 

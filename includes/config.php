@@ -100,6 +100,14 @@ define('SITE_ADRESSE', 'Kaolack, Sénégal');
 // (ANTHROPIC_API_KEY). Caché le 30/11/2026 : l'ancienne clé est refusée par Anthropic.
 define('CHATBOT_ACTIF', false);
 
+// ─── Abonnement des restaurants ───────────────────────────────────────────────
+// false = site gratuit et sans limite pour les restaurants (choix du 16/12/2026).
+// true  = 45 jours d'essai gratuit, puis abonnement activé par l'admin (voir fonctions.php).
+// ⚠️ Avant de remettre true : la date de début d'essai des restaurants continue d'être notée à leur
+// première connexion. Ceux qui ont dépassé 45 jours seraient bloqués le jour même : leur donner
+// d'abord une nouvelle date (restaurants.essai_debut) ou un abonnement.
+define('ABONNEMENT_OBLIGATOIRE', false);
+
 // ─── Informations légales (pages Mentions légales, Conditions, Confidentialité) ─
 // ⚠️ À COMPLÉTER avant l'ouverture. Tant qu'une valeur est vide, le site affiche
 // « [à compléter] » à sa place : on ne publie jamais une information inventée.

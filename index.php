@@ -28,7 +28,7 @@ try {
             SELECT COUNT(*) FROM restaurants r
             WHERE r.categorie_id = c.id
               AND r.statut = 'actif'
-              AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
+              AND " . sqlRestaurantEnRegle() . "
         ) AS nb_restaurants
         FROM categories c
         ORDER BY c.ordre_affichage LIMIT 6
@@ -42,7 +42,7 @@ try {
         LEFT JOIN categories c ON r.categorie_id = c.id
         " . jointureAvisReels() . "
         WHERE r.statut = 'actif'
-          AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
+          AND " . sqlRestaurantEnRegle() . "
         ORDER BY COALESCE(av.note_reelle, 0) DESC, r.nom
         LIMIT 3
     ");
@@ -60,7 +60,7 @@ try {
         JOIN plats p ON p.id = sub.first_plat_id
         JOIN restaurants r ON r.id = p.restaurant_id
         WHERE r.statut = 'actif'
-          AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
+          AND " . sqlRestaurantEnRegle() . "
         ORDER BY RAND()
         LIMIT 6
     ");

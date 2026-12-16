@@ -24,7 +24,7 @@ try {
     // Construction de la requête avec filtres
     $where = [
         "statut = 'actif'",
-        "(essai_debut IS NULL OR DATE_ADD(essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (abonnement_jusquau IS NOT NULL AND abonnement_jusquau >= CURDATE()))",
+        sqlRestaurantEnRegle(''),
     ];
     $params = [];
     

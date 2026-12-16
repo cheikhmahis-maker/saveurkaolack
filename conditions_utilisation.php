@@ -106,7 +106,11 @@ require_once 'includes/header.php';
         <h2>11. Restaurants partenaires</h2>
         <ul>
             <li>Un restaurant rejoint Saveur Kaolack grâce au formulaire <a href="<?php echo BASE_URL; ?>partenaire">Devenir partenaire</a>. Sa demande est étudiée par Saveur Kaolack, qui peut la refuser.</li>
+            <?php if (!ABONNEMENT_OBLIGATOIRE): ?>
+            <li>Pour le moment, l'utilisation du site est gratuite pour les restaurants, sans abonnement.</li>
+            <?php else: ?>
             <li>Le restaurant bénéficie d'un essai gratuit de <?php echo DUREE_ESSAI_JOURS; ?> jours à partir de sa première connexion à son espace restaurant. Ensuite, un abonnement est nécessaire pour continuer à recevoir des commandes ; son prix et ses conditions sont communiqués directement par Saveur Kaolack.</li>
+            <?php endif; ?>
             <li>Le restaurant est seul responsable de ses plats (qualité, hygiène, allergènes), de ses prix et horaires, de la préparation et de la livraison des commandes, et du respect des lois qui s'appliquent à son activité.</li>
             <li>Le restaurant utilise les informations des clients uniquement pour préparer et livrer leurs commandes.</li>
             <li>Saveur Kaolack peut suspendre un restaurant qui ne respecte pas ces conditions ou qui fait l'objet de plaintes répétées.</li>

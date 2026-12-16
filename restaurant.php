@@ -51,7 +51,7 @@ try {
         FROM restaurants r 
         LEFT JOIN categories c ON r.categorie_id = c.id 
         WHERE r.id = ? AND r.statut = 'actif'
-          AND (r.essai_debut IS NULL OR DATE_ADD(r.essai_debut, INTERVAL 45 DAY) >= CURDATE() OR (r.abonnement_jusquau IS NOT NULL AND r.abonnement_jusquau >= CURDATE()))
+          AND " . sqlRestaurantEnRegle() . "
         LIMIT 1
     ");
     $stmt->execute([$restaurant_id]);
